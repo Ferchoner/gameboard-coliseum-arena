@@ -14,5 +14,8 @@ playwright-report/
 .DS_Store
 *.log
 
+# Configuración local de los editores de JetBrains (PhpStorm, WebStorm).
+.idea/
+
 # Correo simulado del backend (ADR-017, U6).
 apps/backend/var/
