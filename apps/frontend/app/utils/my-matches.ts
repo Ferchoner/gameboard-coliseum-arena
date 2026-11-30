@@ -27,6 +27,31 @@ export function applySummary(
   };
 }
 
+/**
+ * La lista que llega de la API, con los avisos personales recibidos
+ * mientras se pedía puestos encima. La API pudo responder antes de esos
+ * cambios, y sin ellos la lista volvería atrás.
+ */
+export function withSummaries(
+  items: readonly MatchSummaryView[],
+  summaries: readonly MatchSummaryView[],
+): readonly MatchSummaryView[] {
+  return summaries.reduce((list, summary) => applySummary(list, summary).items, items);
+}
+
+/**
+ * Las partidas por turnos en las que empezó su turno entre una lista y la
+ * siguiente, con la misma regla que `applySummary`. Sirve cuando la lista
+ * llega de la API, por ejemplo al conectar: un aviso personal enviado
+ * mientras no había conexión no llega nunca (protocolo, sección 2).
+ */
+export function turnsStarted(
+  previous: readonly MatchSummaryView[],
+  next: readonly MatchSummaryView[],
+): MatchSummaryView[] {
+  return next.filter((item) => applySummary(previous, item).turnStarted);
+}
+
 const deadlineOf = (item: MatchSummaryView): number =>
   item.turnDeadlineAt === null ? Number.POSITIVE_INFINITY : Date.parse(item.turnDeadlineAt);
 

@@ -1,6 +1,13 @@
 import type { MatchSummaryView } from '@gameboard/contracts';
 import { describe, expect, it } from 'vitest';
-import { applySummary, sortInProgress, titleWithTurns, yourTurnCount } from './my-matches';
+import {
+  applySummary,
+  sortInProgress,
+  titleWithTurns,
+  turnsStarted,
+  withSummaries,
+  yourTurnCount,
+} from './my-matches';
 
 function summary(overrides: Partial<MatchSummaryView> = {}): MatchSummaryView {
   return {
@@ -42,6 +49,40 @@ describe('lista de partidas en curso', () => {
     expect(
       applySummary([summary()], summary({ yourTurn: true, status: 'FINISHED' })).turnStarted,
     ).toBe(false);
+  });
+
+  it('al comparar dos listas, avisa de las partidas por turnos en las que empezó su turno', () => {
+    const waiting = summary({ matchId: 'waiting' });
+    const already = summary({ matchId: 'already', yourTurn: true });
+    const realtime = summary({ matchId: 'realtime', mode: 'REALTIME' });
+    const previous = [waiting, already, realtime];
+
+    const next = [
+      summary({ matchId: 'waiting', yourTurn: true }),
+      already,
+      summary({ matchId: 'realtime', mode: 'REALTIME', yourTurn: true }),
+      // Empezó mientras tanto, y le toca primero.
+      summary({ matchId: 'new', yourTurn: true }),
+      summary({ matchId: 'new-not-mine' }),
+    ];
+
+    expect(turnsStarted(previous, next).map((item) => item.matchId)).toEqual(['waiting', 'new']);
+    expect(turnsStarted(next, next)).toEqual([]);
+  });
+
+  it('pone encima de la lista de la API los avisos recibidos mientras se pedía', () => {
+    const listed = [summary({ matchId: 'a' }), summary({ matchId: 'b' })];
+    const received = [
+      summary({ matchId: 'a', yourTurn: true }),
+      summary({ matchId: 'b', status: 'FINISHED' }),
+      summary({ matchId: 'c' }),
+    ];
+
+    expect(withSummaries(listed, received)).toEqual([
+      summary({ matchId: 'a', yourTurn: true }),
+      summary({ matchId: 'c' }),
+    ]);
+    expect(withSummaries(listed, [])).toEqual(listed);
   });
 
   it('pone primero las de su turno, de la que vence antes a la que vence después', () => {
