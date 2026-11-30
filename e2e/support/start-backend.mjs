@@ -148,6 +148,8 @@ startApi();
 // --- El puerto de control ------------------------------------------------------
 
 let restarting = false;
+/** Lo más que una prueba puede dejar la API parada. */
+const MAX_DOWN_MS = 60_000;
 
 const control = createServer((request, response) => {
   const url = new URL(request.url ?? '/', `http://localhost:${CONTROL_PORT}`);
@@ -155,11 +157,21 @@ const control = createServer((request, response) => {
     response.writeHead(404).end();
     return;
   }
+  // Solo lo llaman las pruebas, desde Node, que no envían `Origin`. Una página web
+  // abierta en el mismo equipo sí lo enviaría, y podría dejar la API parada.
+  if (request.headers.origin !== undefined) {
+    response.writeHead(403).end();
+    return;
+  }
   if (restarting) {
     response.writeHead(409).end('Ya se está reiniciando');
     return;
   }
   const downMs = Number(url.searchParams.get('downMs') ?? 0);
+  if (!Number.isInteger(downMs) || downMs < 0 || downMs > MAX_DOWN_MS) {
+    response.writeHead(400).end(`downMs tiene que ser un entero entre 0 y ${MAX_DOWN_MS}`);
+    return;
+  }
   restarting = true;
   (async () => {
     await stopApi();

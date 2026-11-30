@@ -145,7 +145,10 @@ Construido y fusionado el 2026-11-19, en la PR #8. Lo que resultó al construir,
 Depende de las decisiones de alojamiento, que están aplazadas.
 
 - [ ] Límites de frecuencia de la API y del canal de tiempo real, con sus valores revisados.
-- [ ] Revisión de seguridad.
+- [x] Revisión de seguridad. Hecha el 2026-11-30: [informe](analisis/revision-de-seguridad-2026-11-30.md). Sin hallazgos de gravedad alta. Los topes de longitud del inicio de sesión y del cambio de contraseña, el puerto de control de las pruebas y el hash de una cuenta inexistente se arreglaron con ella; lo demás queda en las tareas siguientes.
+- [ ] Límites de frecuencia también por cuenta y por correo, no solo por dirección IP, y `trust proxy` según el alojamiento. Tope de peticiones de recuperación en curso (revisión de seguridad, hallazgo 1).
+- [ ] Cabeceras de seguridad del frontend estático en el alojamiento: CSP con `connect-src` limitado a la API, `frame-ancestors 'none'`, `nosniff` y `Referrer-Policy: no-referrer`. Un 404 de verdad para los archivos de `/_nuxt/` que no existen, para que el service worker no guarde la página de entrada en su lugar (revisión de seguridad, hallazgos 5 y 6).
+- [ ] Exigir `NODE_ENV=production` al desplegar, para no perder HSTS ni los controles de producción sin aviso, y `Cache-Control: no-store` en las respuestas de la API con datos personales (revisión de seguridad, hallazgos 4 y 8).
 - [ ] Alojamiento, copias de seguridad, supervisión y guía de despliegue.
 - [ ] Servicio real de envío de correo.
 - [ ] Prueba de la cookie de sesión en Safari con un despliegue real (ADR-004).

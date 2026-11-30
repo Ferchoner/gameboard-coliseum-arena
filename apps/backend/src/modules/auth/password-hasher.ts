@@ -1,6 +1,6 @@
 import { argon2, randomBytes, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { Injectable } from '@nestjs/common';
+import { Injectable, type OnModuleInit } from '@nestjs/common';
 
 const argon2Async = promisify(argon2);
 
@@ -63,8 +63,17 @@ function parse(encoded: string): ParsedHash | null {
  * de Argon2, que incluye la sal y los parámetros.
  */
 @Injectable()
-export class PasswordHasher {
+export class PasswordHasher implements OnModuleInit {
   private dummyHash: Promise<string> | undefined;
+
+  /**
+   * Calcula al arrancar el hash de `verifyAgainstNothing`. Si se calculara
+   * en la primera petición, esa tardaría el doble y delataría que la
+   * cuenta no existe.
+   */
+  async onModuleInit(): Promise<void> {
+    await this.nothingHash();
+  }
 
   async hash(password: string): Promise<string> {
     const salt = randomBytes(SALT_BYTES);
@@ -89,9 +98,13 @@ export class PasswordHasher {
    * con una cuenta que sí existe y no se pueda averiguar cuál es el caso.
    */
   async verifyAgainstNothing(password: string): Promise<false> {
-    this.dummyHash ??= this.hash(randomBytes(16).toString('hex'));
-    await this.verify(await this.dummyHash, password);
+    await this.verify(await this.nothingHash(), password);
     return false;
+  }
+
+  private nothingHash(): Promise<string> {
+    this.dummyHash ??= this.hash(randomBytes(16).toString('hex'));
+    return this.dummyHash;
   }
 
   /** El hash se calculó con parámetros distintos de los actuales y conviene renovarlo. */
