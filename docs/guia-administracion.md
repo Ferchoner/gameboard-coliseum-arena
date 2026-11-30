@@ -33,6 +33,7 @@ pnpm admin:principal <usuario>      # la hace principal
 - Le da el rol de administrador y, si estaba suspendida, la reactiva. Sirve también para recuperar el control si las demás cuentas de administración se pierden.
 - La que era principal deja de serlo, pero sigue siendo administradora.
 - Conviene elegirla nada más crear el primer administrador. `GET /admin/users` dice cuál es, con `"principal": true`.
+- La base de datos tiene que tener aplicada la migración que la introduce, `20261130194740_cuenta_principal`. `pnpm dev`, `pnpm dev:https` y `pnpm local` migran al arrancar; si no, antes de la orden: `pnpm build` y `pnpm db:migrate`.
 
 ## 2. Iniciar sesión con `curl`
 
