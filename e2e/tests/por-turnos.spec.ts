@@ -142,3 +142,89 @@ test('quien tiene la aplicación abierta en otra página recibe el aviso de turn
   await expect(second.page.getByTestId('turn-alert')).toHaveCount(0);
   await expect(second.page.getByText('Te toca jugar.')).toBeVisible();
 });
+
+test('el aviso de turno llega aunque la jugada del rival se adelante a la conexión de tiempo real', async ({
+  browser,
+}) => {
+  const ana = await signUp(browser, 'ana');
+  const roomId = await createTurnBasedRoom(ana.page);
+  const bea = await signUp(browser, 'bea');
+  await bea.page.goto(`/salas/${roomId}`);
+  await bea.page.getByRole('button', { name: 'Entrar a la sala' }).click();
+  await bea.page.waitForURL(new RegExp(`/partidas/${UUID}$`));
+  await expect(board(bea.page)).toBeVisible();
+
+  const [first, second] = (await seatOf(bea)) === 0 ? [bea, ana] : [ana, bea];
+  await first.page.goto(bea.page.url());
+
+  // La página de quien espera abre de nuevo, y su conexión de tiempo real tarda en llegar
+  // al servidor: la jugada del rival se hace antes, y el servidor no tiene a quién avisar.
+  const { promise: held, resolve: connect } = Promise.withResolvers<undefined>();
+  await second.page.routeWebSocket(/\/realtime/, async (socket) => {
+    await held;
+    socket.connectToServer();
+  });
+  // Sin esperar a la conexión, la página pide sus partidas en curso: es la lista con la que compara.
+  const listed = second.page.waitForResponse((response) =>
+    response.url().includes('/api/v1/me/matches?'),
+  );
+  await second.page.goto('/salas');
+  await listed;
+
+  await column(first.page, 3).click();
+  await expect(tokens(first.page)).toHaveCount(1);
+  connect(undefined);
+
+  // Al conectar, la aplicación ve que ahora le toca, y avisa igual.
+  await expect(turnCount(second.page)).toContainText('1');
+  await expect(second.page.getByTestId('turn-alert')).toContainText(
+    `Te toca contra ${first.name}.`,
+  );
+});
+
+test.describe(() => {
+  // Fuera de Chromium, Playwright no intercepta las peticiones de una página que controla
+  // un service worker, y esta prueba retiene una respuesta de la API.
+  test.use({ serviceWorkers: 'block' });
+
+  test('una lista de partidas pedida antes de la jugada del rival no deshace su aviso', async ({
+    browser,
+  }) => {
+    const ana = await signUp(browser, 'ana');
+    const roomId = await createTurnBasedRoom(ana.page);
+    const bea = await signUp(browser, 'bea');
+    await bea.page.goto(`/salas/${roomId}`);
+    await bea.page.getByRole('button', { name: 'Entrar a la sala' }).click();
+    await bea.page.waitForURL(new RegExp(`/partidas/${UUID}$`));
+    await expect(board(bea.page)).toBeVisible();
+
+    const [first, second] = (await seatOf(bea)) === 0 ? [bea, ana] : [ana, bea];
+    await first.page.goto(bea.page.url());
+    await second.page.goto('/salas');
+    await expect(second.page.getByRole('heading', { name: 'Salas', exact: true })).toBeVisible();
+    await expect(second.page.getByTestId('turn-count')).toHaveCount(0);
+
+    // La página vuelve a pedir sus partidas: el servidor responde antes de la jugada,
+    // pero la respuesta llega a la página después del aviso de la jugada.
+    const { promise: answered, resolve: answer } = Promise.withResolvers<undefined>();
+    const { promise: delivered, resolve: deliver } = Promise.withResolvers<undefined>();
+    await second.page.route('**/api/v1/me/matches?*', async (route) => {
+      const response = await route.fetch();
+      answer(undefined);
+      await delivered;
+      await route.fulfill({ response });
+    });
+    await second.page.getByRole('link', { name: 'Juegos de Mesa en Línea' }).click();
+    await answered;
+
+    await column(first.page, 3).click();
+    await expect(second.page.getByTestId('turn-alert')).toContainText(
+      `Te toca contra ${first.name}.`,
+    );
+    deliver(undefined);
+
+    // La respuesta vieja no quita la partida de las que le tocan.
+    await expect(second.page.getByTestId('your-turn')).toBeVisible();
+    await expect(turnCount(second.page)).toContainText('1');
+  });
+});

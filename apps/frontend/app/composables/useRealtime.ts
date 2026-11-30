@@ -1,7 +1,7 @@
 import type { MatchSummaryView, Page } from '@gameboard/contracts';
 import { useRuntimeConfig, useState } from '#imports';
 import type { Failure } from '../utils/api';
-import { applySummary } from '../utils/my-matches';
+import { applySummary, turnsStarted, withSummaries } from '../utils/my-matches';
 import {
   type ConnectionState,
   type MatchListener,
@@ -14,6 +14,13 @@ import { useSession } from './useSession';
 
 /** Una sola conexión para toda la aplicación, no una por pantalla (protocolo, sección 2). */
 let client: RealtimeClient | null = null;
+
+/** Cuántas veces se ha pedido la lista: solo vale la respuesta a la última petición. */
+let listRequests = 0;
+/** La última petición de la lista cuya respuesta ya se atendió. */
+let answeredRequest = 0;
+/** Los avisos personales recibidos mientras se espera la respuesta a la última petición de la lista. */
+let receivedSinceRequest: MatchSummaryView[] = [];
 
 /** Las partidas en curso del jugador, como las lleva la aplicación. */
 export type OngoingMatches =
@@ -56,24 +63,42 @@ export function useRealtime() {
 
   /** Un aviso personal: pone al día la lista y, si empieza su turno por turnos, avisa. */
   function onPlayerMatch(summary: MatchSummaryView): void {
+    if (answeredRequest !== listRequests) receivedSinceRequest.push(summary);
     track(summary);
     const current = ongoing.value;
     const items = current.status === 'ready' ? current.items : [];
     const update = applySummary(items, summary);
     if (current.status === 'ready') ongoing.value = { ...current, items: update.items };
 
-    const others = turnAlerts.value.filter((alert) => alert.matchId !== summary.matchId);
-    turnAlerts.value = update.turnStarted ? [...others, summary] : others;
+    if (update.turnStarted) showTurnAlerts([summary]);
+    else dismissTurnAlert(summary.matchId);
+  }
+
+  /** Añade el aviso emergente de esas partidas, sin repetir ninguna. */
+  function showTurnAlerts(started: readonly MatchSummaryView[]): void {
+    const ids = new Set(started.map((match) => match.matchId));
+    turnAlerts.value = [...turnAlerts.value.filter((alert) => !ids.has(alert.matchId)), ...started];
   }
 
   /**
-   * Pregunta qué partidas tiene en curso: al conectar, porque pudo perderse
-   * avisos (protocolo, sección 2), y al abrir las páginas que las muestran.
+   * Pregunta qué partidas tiene en curso: al arrancar, para tener con qué
+   * comparar; al conectar, porque pudo perderse avisos (protocolo, sección
+   * 2), y al abrir las páginas que las muestran. Si comparada con la lista
+   * anterior le toca en una partida por turnos en la que antes no le tocaba,
+   * avisa igual que con el aviso personal (ADR-016, Q4).
    */
   async function loadMatches(): Promise<void> {
+    const request = ++listRequests;
+    receivedSinceRequest = [];
     const result = await api.get<Page<MatchSummaryView>>(
       `/me/matches?status=IN_PROGRESS&limit=${ONGOING_LIMIT}`,
     );
+    // Otra petición posterior ya está en marcha: su respuesta estará más al día.
+    if (request !== listRequests) return;
+    const received = receivedSinceRequest;
+    // Sin petición en marcha, los avisos se aplican directamente a la lista.
+    answeredRequest = request;
+    receivedSinceRequest = [];
     if (!result.ok) {
       // Si ya había una lista, se sigue mostrando: lo normal es que falte la red.
       if (ongoing.value.status !== 'ready') {
@@ -81,7 +106,11 @@ export function useRealtime() {
       }
       return;
     }
-    const { items, nextCursor } = result.data;
+    // La API pudo responder antes que los avisos que llegaron mientras tanto: van encima.
+    const items = withSummaries(result.data.items, received);
+    const nextCursor = result.data.nextCursor;
+    const previous = ongoing.value;
+    if (previous.status === 'ready') showTurnAlerts(turnsStarted(previous.items, items));
     ongoing.value = { status: 'ready', items, hasMore: nextCursor !== null };
     realtimeMatches.value = items
       .filter((match) => match.mode === 'REALTIME')
@@ -101,6 +130,10 @@ export function useRealtime() {
         state.value = next;
         if (next.status === 'open') void loadMatches();
         if (next.status === 'idle') {
+          // La respuesta a una petición de antes de salir no debe llegar a la lista.
+          listRequests += 1;
+          answeredRequest = listRequests;
+          receivedSinceRequest = [];
           realtimeMatches.value = [];
           ongoing.value = { status: 'loading' };
           turnAlerts.value = [];
@@ -135,7 +168,11 @@ export function useRealtime() {
     loadMatches,
     turnAlerts,
     dismissTurnAlert,
-    start: () => getClient().start(),
+    start: () => {
+      getClient().start();
+      // Sin esperar a la conexión: una jugada del rival mientras conecta se compara con esta lista.
+      if (ongoing.value.status !== 'ready') void loadMatches();
+    },
     stop: () => client?.stop(),
     subscribeRoom: (roomId: string, listener: RoomListener) =>
       getClient().subscribeRoom(roomId, listener),
