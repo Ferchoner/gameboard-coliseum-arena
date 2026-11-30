@@ -141,3 +141,62 @@ jobs:
           path: e2e/test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Las mismas pruebas en Firefox y WebKit (ADR-014, sección 13). Va aparte y
+  # en paralelo, para no alargar la espera: WebKit necesita las librerías del
+  # sistema, y su instalación tarda varios minutos.
+  e2e-otros:
+    name: Pruebas en navegador (Firefox y WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: gameboard
+          POSTGRES_PASSWORD: gameboard
+          POSTGRES_DB: gameboard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gameboard -d gameboard"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+
+    env:
+      E2E_DATABASE_URL: postgres://gameboard:gameboard@localhost:5432/gameboard_e2e
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Compilar
+        run: pnpm build
+
+      - name: Instalar los navegadores
+        run: pnpm --filter @gameboard/e2e exec playwright install --with-deps firefox webkit
+
+      - name: Pruebas en navegador
+        run: pnpm test:e2e:otros
+
+      - name: Guardar las trazas
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trazas-de-playwright-otros
+          path: e2e/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

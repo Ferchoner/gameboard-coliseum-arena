@@ -151,7 +151,8 @@ Depende de las decisiones de alojamiento, que están aplazadas.
 - [ ] Prueba de la cookie de sesión en Safari con un despliegue real (ADR-004).
 - [ ] Política de borrado de datos y registro de acciones de administración, si se decide incluirlos.
 - [ ] Cierre de la conexión con el código 1008 cuando un cliente incumple el protocolo de forma repetida (ADR-013, H9).
-- [ ] Pruebas en navegador también en Firefox y WebKit, y en el modo HTTPS (ADR-014, sección 13).
+- [x] Pruebas en navegador también en Firefox y WebKit (ADR-014, sección 13). Añadidas el 2026-11-30, en un trabajo aparte del CI; las que simulan un corte de red solo corren en Chromium.
+- [ ] Pruebas en navegador en el modo HTTPS (ADR-014, sección 13).
 - [ ] Probar a mano la instalación de la aplicación en Chrome de escritorio y en un móvil (ADR-016, N6). Viene del Hito 5.
 - [ ] Cómo sirve el alojamiento `sw.js`, sin guardarlo en caché, y el manifiesto con su tipo (ADR-016, sección 12).
 - [x] Probar el entorno local en Windows (ADR-013 y ADR-014). Probado el 2026-11-19 y el 2026-11-30 en Windows 11, con PowerShell y Docker Desktop: instalación, base de datos, `pnpm dev`, `pnpm dev:https`, `pnpm check` y `pnpm test:e2e`.

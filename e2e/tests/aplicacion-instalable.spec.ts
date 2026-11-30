@@ -40,7 +40,14 @@ test('el manifiesto se sirve con lo que pide el navegador para instalar', async 
   }
 });
 
-test('el service worker se activa y la aplicación abre sin red', async ({ page, context }) => {
+test('el service worker se activa y la aplicación abre sin red', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // Fuera de Chromium, Playwright no deja navegar sin red hasta el service worker:
+  // Firefox responde NS_ERROR_OFFLINE y WebKit, "Blocked by Web Inspector".
+  test.skip(browserName !== 'chromium', 'La navegación sin red solo se simula en Chromium');
   await page.goto('/');
   await expect
     .poll(() =>

@@ -19,6 +19,12 @@ import { ABANDON_SECONDS } from '../support/settings.mjs';
 
 const result = (page: Page) => page.locator('.result');
 
+// Fuera de Chromium, la red cortada de Playwright no corta los WebSocket ya abiertos.
+test.skip(
+  ({ browserName }) => browserName !== 'chromium',
+  'El corte de red solo se simula en Chromium',
+);
+
 test('quien pierde la red y vuelve a tiempo sigue jugando', async ({ browser }) => {
   const match = await startMatch(browser);
   const [first, second] = match.seats;
