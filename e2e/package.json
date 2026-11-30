@@ -7,6 +7,7 @@
   "scripts": {
     "e2e": "playwright test --project=chromium --project=reinicio",
     "e2e:otros": "playwright test --project=firefox --project=webkit",
+    "e2e:https": "node support/https.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

@@ -5,15 +5,39 @@
  * dentro el origen de la API (`NUXT_PUBLIC_API_ORIGIN`, que por defecto es
  * `http://localhost:3000`). Por eso `pnpm dev` no puede estar en marcha
  * mientras corren. La base de datos es otra, propia de estas pruebas.
+ *
+ * Con `E2E_HTTPS=1`, que pone `pnpm test:e2e:https`, se usan los puertos y
+ * el certificado de `pnpm dev:https` (ADR-014, sección 13): la API en
+ * `https://localhost:3443`, con la cookie `Secure`, y el frontend en
+ * `https://localhost:3444`. El frontend tiene que estar construido con ese
+ * origen de la API.
  */
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { CERT_FILE, KEY_FILE } from '../../scripts/dev-paths.mjs';
 
-export const API_PORT = 3000;
-export const FRONTEND_PORT = 3001;
-export const API_ORIGIN = `http://localhost:${API_PORT}`;
-export const FRONTEND_ORIGIN = `http://localhost:${FRONTEND_PORT}`;
+/** Si las pruebas corren en el modo HTTPS. */
+export const HTTPS = process.env.E2E_HTTPS === '1';
+
+export const API_PORT = HTTPS ? 3443 : 3000;
+export const FRONTEND_PORT = HTTPS ? 3444 : 3001;
+const scheme = HTTPS ? 'https' : 'http';
+export const API_ORIGIN = `${scheme}://localhost:${API_PORT}`;
+export const FRONTEND_ORIGIN = `${scheme}://localhost:${FRONTEND_PORT}`;
+
+/**
+ * Certificado del modo HTTPS: el de `pnpm dev:cert`, salvo que se dé otro.
+ * Puede estar firmado por sí mismo: los navegadores de las pruebas no lo
+ * comprueban.
+ */
+export const TLS = HTTPS
+  ? {
+      certFile: process.env.E2E_TLS_CERT_FILE ?? CERT_FILE,
+      keyFile: process.env.E2E_TLS_KEY_FILE ?? KEY_FILE,
+    }
+  : null;
 
 /**
  * Puerto del arranque de la API, al que una prueba pide reiniciarla

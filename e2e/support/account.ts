@@ -8,6 +8,7 @@ import {
   BACKEND_DIR,
   DATABASE_URL,
   FRONTEND_ORIGIN,
+  HTTPS,
   MAIL_OUTBOX_DIR,
 } from './settings.mjs';
 
@@ -77,6 +78,7 @@ export async function adminApi(admin: Player): Promise<APIRequestContext> {
   const api = await request.newContext({
     baseURL: `${API_ORIGIN}/api/v1/`,
     extraHTTPHeaders: { Origin: FRONTEND_ORIGIN },
+    ignoreHTTPSErrors: HTTPS,
   });
   const login = await api.post('auth/login', {
     data: { username: admin.name, password: admin.password },
