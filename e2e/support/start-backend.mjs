@@ -11,6 +11,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { get as httpsGet } from 'node:https';
 import { resolve } from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -26,12 +27,19 @@ import {
   FRONTEND_ORIGIN,
   HEARTBEAT_SECONDS,
   MAIL_OUTBOX_DIR,
+  TLS,
 } from './settings.mjs';
 
 const migrate = resolve(BACKEND_DIR, 'dist/database/migrate.js');
 const main = resolve(BACKEND_DIR, 'dist/main.js');
 if (!existsSync(main)) {
   console.error('Falta compilar el backend. Ejecuta antes: pnpm build');
+  process.exit(1);
+}
+if (TLS && !(existsSync(TLS.certFile) && existsSync(TLS.keyFile))) {
+  console.error(
+    `Falta el certificado del modo HTTPS en ${TLS.certFile}. Créalo con: pnpm dev:cert`,
+  );
   process.exit(1);
 }
 
@@ -69,9 +77,9 @@ const env = {
   HOST: 'localhost',
   PORT: String(API_PORT),
   FRONTEND_ORIGIN,
-  SESSION_COOKIE_SECURE: 'false',
-  TLS_CERT_FILE: '',
-  TLS_KEY_FILE: '',
+  SESSION_COOKIE_SECURE: String(TLS !== null),
+  TLS_CERT_FILE: TLS?.certFile ?? '',
+  TLS_KEY_FILE: TLS?.keyFile ?? '',
   // Las partidas con el reloj vencido se buscan cada segundo, para no esperar en la prueba.
   MATCH_CLOCK_CHECK_SECONDS: '1',
   MATCH_ABANDON_SECONDS: String(ABANDON_SECONDS),
@@ -112,11 +120,22 @@ async function stopApi() {
   await exited;
 }
 
+/** El código de `GET /health`. Con HTTPS no comprueba el certificado, que puede estar firmado por sí mismo. */
+async function healthStatus() {
+  const url = `${API_ORIGIN}/health`;
+  if (!TLS) return (await fetch(url)).status;
+  return new Promise((resolve, reject) => {
+    httpsGet(url, { rejectUnauthorized: false }, (response) => {
+      response.resume();
+      resolve(response.statusCode ?? 0);
+    }).on('error', reject);
+  });
+}
+
 async function waitUntilHealthy() {
   for (;;) {
     try {
-      const response = await fetch(`${API_ORIGIN}/health`);
-      if (response.ok) return;
+      if ((await healthStatus()) === 200) return;
     } catch {
       // Todavía no escucha.
     }

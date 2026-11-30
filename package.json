@@ -16,6 +16,7 @@
     "test": "pnpm -r run test",
     "test:e2e": "pnpm --filter @gameboard/e2e run e2e",
     "test:e2e:otros": "pnpm --filter @gameboard/e2e run e2e:otros",
+    "test:e2e:https": "pnpm --filter @gameboard/e2e run e2e:https",
     "check": "pnpm format:check && pnpm lint && pnpm build && pnpm db:check && pnpm deps:check && pnpm typecheck && pnpm test",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",

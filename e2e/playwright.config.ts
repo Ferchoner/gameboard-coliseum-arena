@@ -1,6 +1,6 @@
 import process from 'node:process';
 import { defineConfig, devices } from '@playwright/test';
-import { API_ORIGIN, FRONTEND_ORIGIN } from './support/settings.mjs';
+import { API_ORIGIN, FRONTEND_ORIGIN, HTTPS } from './support/settings.mjs';
 
 /**
  * Pruebas en navegador (ADR-014, decisión K8). Levantan la API compilada,
@@ -10,9 +10,20 @@ import { API_ORIGIN, FRONTEND_ORIGIN } from './support/settings.mjs';
  * Variables de entorno:
  * - `E2E_DATABASE_URL`: base de datos de estas pruebas. Se borra en cada ejecución.
  * - `E2E_CHROMIUM_PATH`: un Chromium ya instalado, para no descargar el de Playwright.
+ * - `E2E_HTTPS=1`: el modo HTTPS (ver `support/settings.mjs`). Lo pone `pnpm test:e2e:https`.
  */
 const onCi = Boolean(process.env.CI);
 const chromiumPath = process.env.E2E_CHROMIUM_PATH;
+
+/**
+ * Cómo se lanza Chromium. En el modo HTTPS, además, sin comprobar el
+ * certificado: con solo `ignoreHTTPSErrors`, Chromium no registra el
+ * service worker de un origen cuyo certificado no reconoce.
+ */
+const chromiumLaunch = {
+  ...(chromiumPath ? { executablePath: chromiumPath } : {}),
+  ...(HTTPS ? { args: ['--ignore-certificate-errors'] } : {}),
+};
 
 export default defineConfig({
   testDir: './tests',
@@ -28,15 +39,16 @@ export default defineConfig({
 
   use: {
     baseURL: FRONTEND_ORIGIN,
+    // El certificado del modo HTTPS puede estar firmado por sí mismo, como en el CI.
+    ignoreHTTPSErrors: HTTPS,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    ...(chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {}),
   },
   projects: [
     {
       name: 'chromium',
       testIgnore: /(reinicio|administracion)\.spec\.ts$/,
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], launchOptions: chromiumLaunch },
     },
     // Los otros dos motores (ADR-014, sección 13). Se lanzan aparte, con `pnpm test:e2e:otros`.
     // Las que simulan un corte de red se saltan en ellos: Playwright solo lo simula en Chromium.
@@ -61,7 +73,7 @@ export default defineConfig({
       dependencies: ['chromium'],
       // De una en una: se estorbarían entre sí.
       workers: 1,
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], launchOptions: chromiumLaunch },
     },
   ],
 
@@ -69,12 +81,14 @@ export default defineConfig({
     {
       command: 'node support/start-backend.mjs',
       url: `${API_ORIGIN}/health`,
+      ignoreHTTPSErrors: HTTPS,
       reuseExistingServer: false,
       timeout: 60_000,
     },
     {
       command: 'node support/serve-frontend.mjs',
       url: FRONTEND_ORIGIN,
+      ignoreHTTPSErrors: HTTPS,
       reuseExistingServer: false,
     },
   ],
