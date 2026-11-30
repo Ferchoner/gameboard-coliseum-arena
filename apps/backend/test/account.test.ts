@@ -199,6 +199,21 @@ describe('cuenta propia', () => {
       expect(response.status).toBe(400);
       expect(response.body.error.code).toBe('VALIDATION_ERROR');
     });
+
+    it('rechaza sin calcular el hash una contraseña actual más larga que el tope', async () => {
+      const ana = await signUp(t);
+
+      const response = await ana.put('/me/password', {
+        currentPassword: 'x'.repeat(129),
+        newPassword: 'otra-clave-larga',
+      });
+
+      expect(response.status).toBe(400);
+      expectMatchesContract('PUT', '/me/password', response);
+      expect(response.body.error.details.fields).toEqual([
+        { field: 'currentPassword', rule: 'TOO_LONG' },
+      ]);
+    });
   });
 
   describe('recuperar la contraseña', () => {

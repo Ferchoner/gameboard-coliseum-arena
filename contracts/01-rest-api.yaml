@@ -2243,8 +2243,10 @@ components:
       properties:
         username:
           type: string
+          maxLength: 254
         password:
           type: string
+          maxLength: 128
           format: password
     PasswordResetRequest:
       type: object
@@ -2278,6 +2280,7 @@ components:
       properties:
         currentPassword:
           type: string
+          maxLength: 128
           format: password
         newPassword:
           type: string

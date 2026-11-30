@@ -173,6 +173,20 @@ describe('cuentas y sesiones', () => {
       expect(short.body.error.details.fields).toEqual([{ field: 'password', rule: 'TOO_SHORT' }]);
       expect(long.body.error.details.fields).toEqual([{ field: 'password', rule: 'TOO_LONG' }]);
     });
+
+    it('al entrar, rechaza sin calcular el hash un nombre o una contraseña más largos que los topes', async () => {
+      const response = await post('/auth/login', {
+        username: 'x'.repeat(255),
+        password: 'x'.repeat(129),
+      });
+
+      expect(response.status).toBe(400);
+      expectMatchesContract('POST', '/auth/login', response);
+      expect(response.body.error.details.fields).toEqual([
+        { field: 'username', rule: 'TOO_LONG' },
+        { field: 'password', rule: 'TOO_LONG' },
+      ]);
+    });
   });
 
   describe('consulta de la cuenta propia', () => {

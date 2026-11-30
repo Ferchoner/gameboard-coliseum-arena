@@ -338,9 +338,16 @@ export const registerRequestSchema = z.strictObject({
 });
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 
+/**
+ * Sin mínimos, para que un dato mal escrito dé `INVALID_CREDENTIALS`. La
+ * contraseña tiene el tope del registro: ninguna cuenta lo supera, y una
+ * contraseña enorme no encarece el cálculo del hash (A14). El nombre admite
+ * lo que mide un correo, para que quien escribe el suyo también reciba
+ * `INVALID_CREDENTIALS`.
+ */
 export const loginRequestSchema = z.strictObject({
-  username: z.string(),
-  password: z.string(),
+  username: z.string().max(EMAIL_MAX_LENGTH),
+  password: z.string().max(PASSWORD_MAX_LENGTH),
 });
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 
@@ -356,7 +363,7 @@ export const passwordResetConfirmRequestSchema = z.strictObject({
 export type PasswordResetConfirmRequest = z.infer<typeof passwordResetConfirmRequestSchema>;
 
 export const changePasswordRequestSchema = z.strictObject({
-  currentPassword: z.string(),
+  currentPassword: z.string().max(PASSWORD_MAX_LENGTH),
   newPassword: newPasswordSchema,
 });
 export type ChangePasswordRequest = z.infer<typeof changePasswordRequestSchema>;
