@@ -154,7 +154,7 @@ Depende de las decisiones de alojamiento, que están aplazadas.
 - [ ] Pruebas en navegador también en Firefox y WebKit, y en el modo HTTPS (ADR-014, sección 13).
 - [ ] Probar a mano la instalación de la aplicación en Chrome de escritorio y en un móvil (ADR-016, N6). Viene del Hito 5.
 - [ ] Cómo sirve el alojamiento `sw.js`, sin guardarlo en caché, y el manifiesto con su tipo (ADR-016, sección 12).
-- [ ] Probar el entorno local en Windows (ADR-013 y ADR-014, pendientes).
+- [x] Probar el entorno local en Windows (ADR-013 y ADR-014). Probado el 2026-11-19 y el 2026-11-30 en Windows 11, con PowerShell y Docker Desktop: instalación, base de datos, `pnpm dev`, `pnpm dev:https`, `pnpm check` y `pnpm test:e2e`.
 
 Las tareas de mejora del [análisis de la aplicación](analisis/informe-de-analisis-y-tareas.md) del 2026-11-19 que tocan este hito (T-06, T-11, T-18, T-19 y T-20) se trabajan cuando se autorice.
 

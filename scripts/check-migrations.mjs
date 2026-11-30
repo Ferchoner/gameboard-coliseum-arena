@@ -18,13 +18,19 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const backend = join(root, 'apps/backend');
 const migrations = 'apps/backend/drizzle';
 
-/** Ejecuta drizzle-kit con su salida a la vista y sin poder preguntar nada. */
+/**
+ * Ejecuta drizzle-kit con su salida a la vista y sin poder preguntar nada.
+ * En Windows pnpm es un archivo `.cmd` y necesita el intérprete de órdenes,
+ * que recibe la orden entera en un solo texto: con los argumentos aparte,
+ * Node avisa de que no los escapa (DEP0190). Como en `scripts/dev.mjs`.
+ */
 function drizzleKit(command) {
-  execFileSync('pnpm', ['exec', 'drizzle-kit', command], {
-    cwd: backend,
-    stdio: ['ignore', 'inherit', 'inherit'],
-    shell: process.platform === 'win32',
-  });
+  const options = { cwd: backend, stdio: ['ignore', 'inherit', 'inherit'] };
+  if (process.platform === 'win32') {
+    execFileSync(`pnpm exec drizzle-kit ${command}`, [], { ...options, shell: true });
+  } else {
+    execFileSync('pnpm', ['exec', 'drizzle-kit', command], options);
+  }
 }
 
 const changedMigrations = () =>

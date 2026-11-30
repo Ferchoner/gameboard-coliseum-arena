@@ -12,8 +12,6 @@ import { type ApiResult, codeOf } from '../utils/api';
 import { useApi } from './useApi';
 import { useSessionState } from './useSessionState';
 
-export type { Session } from './useSessionState';
-
 /**
  * La sesión de quien usa la aplicación. La cookie no se puede leer desde
  * el navegador, así que se sabe quién es preguntando a `GET /me`.

@@ -352,4 +352,4 @@ Ninguna estaba en las veintidós decisiones y ninguna cambia un contrato. Se apl
 |---|---|
 | Reparto del resto del MVP en hitos (B1). El corte vertical está terminado | Ahora |
 | Pruebas en navegador con otros navegadores además de Chromium, y en el modo HTTPS, que se recorrió a mano | Con la preparación para publicar, en el Hito 7 |
-| Prueba en Windows. Todo se ejecutó en Linux | Al probarlo en el equipo de quien decide |
+| Prueba en Windows. Todo se ejecutó en Linux | Al probarlo en el equipo de quien decide. **Resuelto el 2026-11-30:** probado en Windows 11 con PowerShell y Docker Desktop; pasan `pnpm check` y `pnpm test:e2e` |

@@ -153,7 +153,6 @@ Cerrado. Las decisiones de arranque se aceptaron el 2026-11-16 y están en [ADR-
 | Corregir la operación `restoreState` del contrato del motor, que habla de cargar en memoria. Quien decide confirmó el 2026-11-19 que prevalece K2 | En la tanda de cambios de contrato | ADR-014, decisión K2 y sección 8; análisis, T-03 |
 | Probar a mano la aplicación instalable en Chrome de escritorio y en un móvil | En el Hito 7 | ADR-016, decisión N6 |
 | Cómo sirve el alojamiento `sw.js`, sin guardarlo en caché, y el manifiesto con su tipo | Con el alojamiento, en el Hito 7 | ADR-016, sección 12 |
-| Probar el entorno local en Windows. Todo se ha ejecutado en Linux | Al probarlo en el equipo de quien decide | ADR-013 y ADR-014, pendientes |
 
 ### Antes de publicar
 
