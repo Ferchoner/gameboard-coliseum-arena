@@ -140,7 +140,6 @@ Cerrado. Las decisiones de arranque se aceptaron el 2026-11-16 y están en [ADR-
 | Asunto | Cuándo | Dónde está anotado |
 |---|---|---|
 | Caída solo de la base de datos con el servidor en marcha: su tiempo se descuenta | Con el alojamiento y la supervisión, en el Hito 7 | ADR-015, sección 11 |
-| Precisar en el protocolo el margen de desconexión y el abandono cuando faltan todos | La próxima vez que se autorice cambiar los contratos | ADR-015, sección 13 |
 | Pruebas en navegador en otros navegadores además de Chromium, y en el modo HTTPS | Con la preparación para publicar, en el Hito 7 | ADR-014, sección 13 |
 | Librería de componentes del frontend | Con la administración visual o un segundo juego | ADR-014, decisión K7 |
 | Cierre de la conexión con el código 1008 cuando un cliente incumple el protocolo de forma repetida. Hoy cada mensaje inválido se rechaza, pero la conexión sigue abierta | Con los límites de frecuencia, en el Hito 7 | ADR-013, decisión H9 y sección 13 |
@@ -149,8 +148,6 @@ Cerrado. Las decisiones de arranque se aceptaron el 2026-11-16 y están en [ADR-
 | Generar al construir el contenido del catálogo, y no solo la portada. Exige que la API esté disponible al construir. Hoy la portada se genera y la lista de juegos se pide en el navegador | Con el alojamiento | ADR-006; `apps/frontend/nuxt.config.ts` |
 | Implementar los límites de frecuencia de la API y del canal de tiempo real. Hoy no existen, aunque los contratos los describen; solo se limitan el tamaño de los mensajes, las conexiones por jugador y las suscripciones por conexión | En el Hito 7 | ADR-013, decisión H9; backlog, Hito 7; análisis, T-06 |
 | Valores definitivos de los límites de frecuencia y de tamaño | Con los límites de frecuencia, en el Hito 7, con datos reales | Protocolo, sección 12; notas de la API, sección 4 |
-| Corregir la sección 9 del catálogo de errores para que diga lo de K21 y L2. Quien decide confirmó el 2026-11-19 que prevalecen K21 y L2, que es lo que hace el código | En la tanda de cambios de contrato | ADR-014, sección 8; análisis, T-04 |
-| Corregir la operación `restoreState` del contrato del motor, que habla de cargar en memoria. Quien decide confirmó el 2026-11-19 que prevalece K2 | En la tanda de cambios de contrato | ADR-014, decisión K2 y sección 8; análisis, T-03 |
 | Probar a mano la aplicación instalable en Chrome de escritorio y en un móvil | En el Hito 7 | ADR-016, decisión N6 |
 | Cómo sirve el alojamiento `sw.js`, sin guardarlo en caché, y el manifiesto con su tipo | Con el alojamiento, en el Hito 7 | ADR-016, sección 12 |
 

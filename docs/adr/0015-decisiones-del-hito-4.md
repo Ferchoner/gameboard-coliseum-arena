@@ -265,4 +265,4 @@ Ninguna estaba en las doce decisiones y ninguna cambia un contrato. Se aplicaron
 |---|---|
 | Lo de la sección 11: caída solo de la base de datos, abandono en el móvil y más de una instancia | Hitos 7 y 5, y después del MVP |
 | Sacar de la sala a quien abandona una partida de más de dos jugadores que sigue (W6) | *Cerrado el 2026-11-19 (ADR-019, F8; ADR-020, DO20): el retirado sigue en la sala sin contar para su límite y sale al terminar la partida (regla 7.33)* |
-| Precisar en el protocolo el margen de desconexión y el caso de V2 | La próxima vez que se autorice cambiar los contratos |
+| Precisar en el protocolo el margen de desconexión y el caso de V2 | *Cerrado el 2026-11-19: el protocolo de tiempo real recoge el margen de 5 segundos y el caso de V2 (secciones de presencia y abandono)* |
