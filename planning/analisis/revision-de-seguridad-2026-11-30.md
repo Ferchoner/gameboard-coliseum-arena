@@ -43,7 +43,7 @@ Para el diseño de los límites: limitar también por cuenta y por correo, no so
 | 6 | El service worker guarda cualquier respuesta correcta bajo `/_nuxt/`. Si el alojamiento responde con la página de entrada y código 200 a un archivo que no existe, quedaría guardada como ese archivo hasta la siguiente versión | `apps/frontend/service-worker/sw.js` | Pendiente del Hito 7, para el alojamiento |
 | 7 | La confirmación de recuperación no comprueba si la cuenta está suspendida. Se puede cambiar la contraseña, pero no entrar | `password-reset.service.ts` | Inocuo. Sin cambios |
 | 8 | Las respuestas con datos personales (`/me`, `/admin/users`) no llevan `Cache-Control: no-store` | backend | Pendiente del Hito 7 |
-| 9 | Una cuenta administradora puede suspender a otra, y nada protege a la última | `admin.service.ts` | Decisión de diseño sin anotar. Queda como asunto abierto |
+| 9 | Una cuenta administradora puede suspender a otra, y nada protege a la última | `admin.service.ts` | **Decidido el 2026-11-30:** una cuenta principal que nadie puede suspender (ADR-017, U19) |
 | 10 | Una conexión de tiempo real cuya sesión caduca por inactividad o por su tope sigue aceptando órdenes hasta la siguiente comprobación, como mucho 60 segundos. El cierre de sesión, el cambio de contraseña y la suspensión cortan al momento | `realtime.gateway.ts` | Dentro de ADR-004, condición 5.8. Sin cambios |
 | 11 | La primera petición de inicio de sesión con una cuenta inexistente, tras arrancar, tardaba el doble, porque calculaba entonces el hash de comparación | `password-hasher.ts` | **Arreglado en esta pull request:** se calcula al arrancar |
 

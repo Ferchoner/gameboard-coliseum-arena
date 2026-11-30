@@ -1,0 +1,122 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b2f6b05c-e329-4f7a-acd8-d7b340d06187",
+  "prevIds": [
+    "f96a776d-cb33-4bae-9ab1-0562f1b86ebf"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "is_principal"
+      ],
+      "writes": [
+        "s|col|public.users.is_principal",
+        "n|col|public.users.is_principal",
+        "e|col|public.users.is_principal"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "users",
+        "users_principal_unique"
+      ],
+      "writes": [
+        "s|idx|public.users_principal_unique",
+        "n|idx|public.users_principal_unique",
+        "e|idx|public.users_principal_unique",
+        "n|rel|public.users_principal_unique"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.is_principal"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|ck|public.users.users_principal_admin_active",
+        "n|ck|public.users.users_principal_admin_active",
+        "e|ck|public.users.users_principal_admin_active",
+        "n|con|public.users.users_principal_admin_active"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.is_principal",
+        "n|col|public.users.role",
+        "n|col|public.users.status"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "is_principal",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "users_principal_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "is_principal",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"is_principal\"",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "users_principal_admin_active",
+        "value": "not \"is_principal\" or (\"role\" = 'ADMIN' and \"status\" = 'ACTIVE')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

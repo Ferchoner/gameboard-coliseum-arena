@@ -326,3 +326,11 @@ Ninguna estaba en las dieciocho decisiones y ninguna cambia un contrato. Se apli
 | Servicio real de correo y límite de frecuencia de las peticiones de recuperación | Hito 7, con el alojamiento |
 | Guardar las acciones de administración en la base de datos y la política de borrado | Hito 7 |
 | Panel visual de administración | Después del MVP, salvo que se decida otra cosa |
+
+---
+
+## 16. Decisiones posteriores
+
+| ID | Fecha | Asunto | Decisión | Por qué |
+|---|---|---|---|---|
+| U19 | 2026-11-30 | **La cuenta principal** | Una sola cuenta, la principal, que nadie puede suspender por la API (`409 CANNOT_SUSPEND_PRINCIPAL`) y a la que `pnpm admin:role` no le retira el rol. Se elige con la orden `pnpm admin:principal <usuario>`, que le da el rol de administrador, la reactiva si estaba suspendida y le quita la marca a la que lo era. La base de datos garantiza que haya como mucho una y que sea siempre administradora y activa. `GET /admin/users` dice cuál es (`principal`). Afina P3: un administrador sigue pudiendo suspender a otro, salvo a la principal | La [revisión de seguridad](../../planning/analisis/revision-de-seguridad-2026-11-30.md) (hallazgo 9) vio que la administración podía quedar sin ninguna cuenta activa: dos administradores que se suspenden a la vez, o uno malintencionado que suspende a los demás. Quien decide eligió una cuenta fija frente a la regla de no quedarse nunca sin administradores, porque protege también de un administrador malintencionado |

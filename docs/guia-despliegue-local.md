@@ -177,6 +177,7 @@ Igual que siempre, con la aplicación construida (`pnpm local` ya construye):
 
 ```powershell
 pnpm admin:role <usuario> ADMIN
+pnpm admin:principal <usuario>    # la primera vez: la cuenta que nadie puede suspender
 ```
 
 Los detalles están en la [guía de administración](guia-administracion.md).

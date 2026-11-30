@@ -48,8 +48,8 @@ describe('catálogo de errores', () => {
     }
   });
 
-  it('tiene 41 códigos', () => {
-    expect(ERROR_CODES).toHaveLength(41);
+  it('tiene 42 códigos', () => {
+    expect(ERROR_CODES).toHaveLength(42);
   });
 
   it('los códigos de la API son los de la lista cerrada del archivo OpenAPI', () => {

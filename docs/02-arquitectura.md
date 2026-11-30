@@ -229,7 +229,7 @@ Está en la [sección 15 de ADR-017](adr/0017-decisiones-del-hito-6.md#15-lo-que
 | Asunto | Lo que se hizo | Dónde |
 |---|---|---|
 | Quién conoce a `game-sessions` | Además de `realtime`, `admin`, que le pide anular partidas. Ningún módulo depende de `admin`. Las dos reglas se comprueban de forma automática | Y1 |
-| Correo y órdenes de consola | El módulo `mail` y la carpeta `apps/backend/src/scripts/`, con `pnpm admin:role` | Y2 |
+| Correo y órdenes de consola | El módulo `mail` y la carpeta `apps/backend/src/scripts/`, con `pnpm admin:role` y `pnpm admin:principal` | Y2 |
 | Limpieza de sesiones y enlaces | Un temporizador en `auth` borra cada hora las sesiones caducadas y los enlaces de recuperación caducados o usados | Y3 |
 
 ---

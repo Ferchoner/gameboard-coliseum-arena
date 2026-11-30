@@ -304,6 +304,8 @@ export const adminUserSchema = z.strictObject({
   displayName: displayNameSchema,
   role: userRoleSchema,
   status: userStatusSchema,
+  /** La cuenta principal, que nadie puede suspender (ADR-017, U19). */
+  principal: z.boolean(),
   createdAt: dateTime,
 });
 export type AdminUser = z.infer<typeof adminUserSchema>;

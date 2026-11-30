@@ -1036,6 +1036,7 @@ paths:
             Códigos posibles:
 
             - `CANNOT_CHANGE_OWN_STATUS`: un administrador no puede suspender su propia cuenta.
+            - `CANNOT_SUSPEND_PRINCIPAL`: nadie puede suspender la cuenta principal.
           content:
             application/json:
               schema:
@@ -1492,6 +1493,7 @@ components:
       - MATCH_NOT_IN_PROGRESS
       - USER_NOT_FOUND
       - CANNOT_CHANGE_OWN_STATUS
+      - CANNOT_SUSPEND_PRINCIPAL
       - GAME_VERSION_NOT_FOUND
       - ENGINE_NOT_REGISTERED
       - GAME_VERSION_IS_CURRENT
@@ -2125,6 +2127,7 @@ components:
       - displayName
       - role
       - status
+      - principal
       - createdAt
       additionalProperties: false
       properties:
@@ -2153,6 +2156,10 @@ components:
           $ref: '#/components/schemas/UserRole'
         status:
           $ref: '#/components/schemas/UserStatus'
+        principal:
+          type: boolean
+          description: La cuenta principal, que nadie puede suspender ni dejar sin el rol de administrador.
+            Se elige con `pnpm admin:principal`.
         createdAt:
           type: string
           format: date-time

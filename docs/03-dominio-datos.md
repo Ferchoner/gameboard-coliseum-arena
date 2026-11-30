@@ -85,11 +85,12 @@ Tres entidades con un papel cada una (9.11): la **cuenta** guarda credenciales, 
 | `password_hash` | `text` | No | Argon2id (ADR-004, condición 5.9) |
 | `role` | `text` | No | `USER` o `ADMIN`. Por defecto `USER` (9.15) |
 | `status` | `text` | No | `ACTIVE` o `SUSPENDED`. Por defecto `ACTIVE` |
+| `is_principal` | `boolean` | No | La cuenta principal, que nadie puede suspender ni dejar sin el rol. Por defecto `false` (ADR-017, U19) |
 | `email_verified_at` | `timestamptz` | Sí | Reservado. La verificación de correo es posterior al MVP (ADR-008, punto 18) |
 | `created_at` | `timestamptz` | No | |
 | `updated_at` | `timestamptz` | No | |
 
-Restricciones: `email` único. `username` único sin distinguir mayúsculas de minúsculas, mediante un índice único sobre `lower(username)`.
+Restricciones: `email` único. `username` único sin distinguir mayúsculas de minúsculas, mediante un índice único sobre `lower(username)`. Como mucho una cuenta principal, mediante un índice único parcial, y siempre con `role = 'ADMIN'` y `status = 'ACTIVE'` (ADR-017, U19).
 
 #### `profiles` (perfil)
 

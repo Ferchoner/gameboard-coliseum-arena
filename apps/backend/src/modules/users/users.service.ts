@@ -15,6 +15,8 @@ export interface User {
   readonly passwordHash: string;
   readonly role: UserRole;
   readonly status: UserStatus;
+  /** La cuenta principal, que nadie puede suspender ni dejar sin el rol (ADR-017, U19). */
+  readonly principal: boolean;
   readonly createdAt: Date;
 }
 
@@ -32,6 +34,7 @@ function toUser(row: UserRow): User {
     passwordHash: row.passwordHash,
     role: row.role,
     status: row.status,
+    principal: row.isPrincipal,
     createdAt: row.createdAt,
   };
 }
@@ -125,6 +128,21 @@ export class UsersService {
    */
   async setRole(id: string, role: UserRole): Promise<void> {
     await this.repository.updateRole(id, role, this.clock.now());
+  }
+
+  /**
+   * Hace de la cuenta la principal: le da el rol de administrador, la
+   * reactiva si estaba suspendida y le quita la marca a la que lo era. No es
+   * una operación de la API: la usa la orden `pnpm admin:principal` (ADR-017,
+   * U19). Devuelve la principal anterior, o `null` si no había o era ella.
+   */
+  async makePrincipal(id: string, tx: DbExecutor): Promise<User | null> {
+    const now = this.clock.now();
+    const previous = await this.repository.lockPrincipal(tx);
+    if (previous && previous.id !== id) await this.repository.clearPrincipal(previous.id, now, tx);
+    const updated = await this.repository.makePrincipal(id, now, tx);
+    if (!updated) throw new Error(`La cuenta ${id} no existe`);
+    return previous && previous.id !== id ? toUser(previous) : null;
   }
 
   /** Búsqueda de cuentas para la administración, de la más reciente a la más antigua. */

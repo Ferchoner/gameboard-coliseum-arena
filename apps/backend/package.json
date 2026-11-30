@@ -12,7 +12,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env dist/database/migrate.js",
-    "admin:role": "node --env-file-if-exists=.env dist/scripts/admin-role.js"
+    "admin:role": "node --env-file-if-exists=.env dist/scripts/admin-role.js",
+    "admin:principal": "node --env-file-if-exists=.env dist/scripts/admin-principal.js"
   },
   "dependencies": {
     "@gameboard/contracts": "workspace:*",

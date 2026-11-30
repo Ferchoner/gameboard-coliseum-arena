@@ -1,13 +1,6 @@
-import 'reflect-metadata';
 import { USER_ROLES, type UserRole } from '@gameboard/contracts';
-import { Global, Module } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import { Clock } from '../common/clock.js';
-import { InvalidConfigError, loadConfig } from '../config/config.js';
-import { ConfigModule } from '../config/config.module.js';
-import { DatabaseModule } from '../database/database.module.js';
-import { UsersModule } from '../modules/users/users.module.js';
 import { UsersService } from '../modules/users/users.service.js';
+import { openConsoleApp } from './console-app.js';
 
 /**
  * Orden de consola: concede o retira el rol de administrador.
@@ -17,7 +10,8 @@ import { UsersService } from '../modules/users/users.service.js';
  *
  * El rol no se concede por la API (API, decisión A5; ADR-017, U3). El
  * servidor no tiene que estar parado: lee el rol en cada petición, así que
- * el cambio vale desde la siguiente.
+ * el cambio vale desde la siguiente. A la cuenta principal no se le puede
+ * retirar (ADR-017, U19).
  */
 const USAGE = 'Uso: pnpm admin:role <usuario> ADMIN|USER';
 
@@ -27,31 +21,7 @@ if (!username || !role || !(USER_ROLES as readonly string[]).includes(role)) {
   process.exit(1);
 }
 
-let config;
-try {
-  // Solo usa la base de datos. Lo demás toma los valores de `pnpm dev` si faltan.
-  config = loadConfig({
-    DATABASE_URL: 'postgres://gameboard:gameboard@localhost:5432/gameboard',
-    FRONTEND_ORIGIN: 'http://localhost:3001',
-    ...process.env,
-    NODE_ENV: 'development',
-    LOG_LEVEL: 'error',
-  });
-} catch (error) {
-  console.error(error instanceof InvalidConfigError ? error.message : error);
-  process.exit(1);
-}
-
-/** El reloj, que en la aplicación da `CommonModule` a todos los módulos. */
-@Global()
-@Module({ providers: [Clock], exports: [Clock] })
-class ClockModule {}
-
-/** Lo justo para cambiar una cuenta: ni rutas, ni canal de tiempo real, ni tareas periódicas. */
-@Module({ imports: [ConfigModule.forRoot(config), ClockModule, DatabaseModule, UsersModule] })
-class AdminRoleModule {}
-
-const app = await NestFactory.createApplicationContext(AdminRoleModule, { logger: ['error'] });
+const app = await openConsoleApp();
 try {
   const users = app.get(UsersService);
   const user = await users.findByUsername(username);
@@ -60,6 +30,10 @@ try {
     process.exitCode = 1;
   } else if (user.role === role) {
     console.log(`La cuenta ${user.username} ya tenía el rol ${role}. No cambia nada.`);
+  } else if (user.principal) {
+    console.error(`La cuenta ${user.username} es la principal y no puede dejar de administrar.`);
+    console.error('Antes, haz principal a otra cuenta con: pnpm admin:principal <usuario>');
+    process.exitCode = 1;
   } else {
     await users.setRole(user.id, role as UserRole);
     console.log(`La cuenta ${user.username} pasa del rol ${user.role} al rol ${role}.`);
