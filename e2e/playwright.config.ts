@@ -38,6 +38,21 @@ export default defineConfig({
       testIgnore: /(reinicio|administracion)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'] },
     },
+    // Los otros dos motores (ADR-014, sección 13). Se lanzan aparte, con `pnpm test:e2e:otros`.
+    // Las que simulan un corte de red se saltan en ellos: Playwright solo lo simula en Chromium.
+    {
+      name: 'firefox',
+      testIgnore: /(reinicio|administracion)\.spec\.ts$/,
+      use: { ...devices['Desktop Firefox'] },
+      // En Windows, Firefox prueba antes 127.0.0.1 y los servidores locales escuchan en ::1:
+      // cada conexión nueva tarda unos 2 segundos más. Asunto abierto, sin arreglar.
+      ...(process.platform === 'win32' ? { timeout: 120_000 } : {}),
+    },
+    {
+      name: 'webkit',
+      testIgnore: /(reinicio|administracion)\.spec\.ts$/,
+      use: { ...devices['Desktop Safari'] },
+    },
     // Las que cambian lo que comparten todas van aparte, después de las demás: una reinicia la
     // API de verdad (ADR-015, V6) y otra retira Cuatro en raya del catálogo (ADR-017, U10).
     {
