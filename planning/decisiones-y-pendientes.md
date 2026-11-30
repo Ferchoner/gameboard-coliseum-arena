@@ -162,7 +162,6 @@ Cerrado. Las decisiones de arranque se aceptaron el 2026-11-16 y están en [ADR-
 | Límites de frecuencia también por cuenta y por correo, no solo por dirección IP; `trust proxy` según el alojamiento; tope de peticiones de recuperación en curso. Sin ellos se pueden probar contraseñas sin freno, saturar el servidor con el cálculo del hash y anular una y otra vez el enlace de recuperación de otra persona | [Revisión de seguridad](analisis/revision-de-seguridad-2026-11-30.md), hallazgo 1 |
 | Cabeceras de seguridad del frontend estático (CSP, `frame-ancestors`, `nosniff`, `Referrer-Policy`) y un 404 de verdad para los archivos de `/_nuxt/` que no existen | Revisión de seguridad, hallazgos 5 y 6 |
 | Exigir `NODE_ENV=production` al desplegar, y `Cache-Control: no-store` en las respuestas con datos personales | Revisión de seguridad, hallazgos 4 y 8 |
-| Si se protege a la última cuenta administradora: hoy una puede suspender a otra, y nada impide quedarse sin ninguna activa. Por decidir | Revisión de seguridad, hallazgo 9 |
 
 ### Cuando llegue el juego que lo necesite
 

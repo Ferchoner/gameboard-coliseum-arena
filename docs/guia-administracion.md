@@ -20,6 +20,19 @@ pnpm admin:role <usuario> USER      # lo retira
 - Usa la base de datos de `DATABASE_URL`, tomada de `apps/backend/.env` o del entorno. Si no hay ninguna, usa la de `pnpm dev`.
 - No hace falta parar el servidor: el rol se lee en cada petición, así que vale desde la siguiente. Quitarlo también surte efecto en la siguiente petición.
 - Si la cuenta ya tenía ese rol, no cambia nada y lo dice.
+- A la cuenta principal no se le puede retirar el rol. Antes hay que hacer principal a otra.
+
+### La cuenta principal
+
+Una cuenta administradora que nadie puede suspender ni dejar sin el rol, para que la administración no quede bloqueada (ADR-017, U19). Solo hay una:
+
+```sh
+pnpm admin:principal <usuario>      # la hace principal
+```
+
+- Le da el rol de administrador y, si estaba suspendida, la reactiva. Sirve también para recuperar el control si las demás cuentas de administración se pierden.
+- La que era principal deja de serlo, pero sigue siendo administradora.
+- Conviene elegirla nada más crear el primer administrador. `GET /admin/users` dice cuál es, con `"principal": true`.
 
 ## 2. Iniciar sesión con `curl`
 
@@ -132,7 +145,7 @@ Al suspender, en el mismo momento (U4):
 
 Reactivar le devuelve el acceso. Las sesiones cerradas no vuelven: tiene que entrar de nuevo.
 
-Nadie puede cambiar el estado de su propia cuenta (`409 CANNOT_CHANGE_OWN_STATUS`).
+Nadie puede cambiar el estado de su propia cuenta (`409 CANNOT_CHANGE_OWN_STATUS`), ni suspender la cuenta principal (`409 CANNOT_SUSPEND_PRINCIPAL`).
 
 ## 4. Salas y partidas
 

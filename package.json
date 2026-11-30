@@ -23,6 +23,7 @@
     "db:migrate": "pnpm --filter @gameboard/backend run db:migrate",
     "db:check": "node scripts/check-migrations.mjs",
     "admin:role": "pnpm --filter @gameboard/backend run admin:role",
+    "admin:principal": "pnpm --filter @gameboard/backend run admin:principal",
     "dev": "node scripts/dev.mjs http",
     "dev:https": "node scripts/dev.mjs https",
     "dev:cert": "node scripts/dev-cert.mjs",

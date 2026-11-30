@@ -91,6 +91,10 @@ export class AdminService {
     const user = await this.database.transaction(async (tx) => {
       const locked = await this.users.lock(userId, tx);
       if (!locked) throw new AppError('USER_NOT_FOUND', 'The account does not exist');
+      // Para que la administración no quede bloqueada (ADR-017, U19).
+      if (locked.principal && status === 'SUSPENDED') {
+        throw new AppError('CANNOT_SUSPEND_PRINCIPAL', 'The principal account cannot be suspended');
+      }
       const playerId = (await this.players.findIdsByUserIds([userId])).get(userId);
       if (playerId === undefined) throw new Error(`La cuenta ${userId} no tiene jugador`);
 
@@ -244,6 +248,7 @@ export class AdminService {
         displayName,
         role: user.role,
         status: user.status,
+        principal: user.principal,
         createdAt: user.createdAt.toISOString(),
       };
     });

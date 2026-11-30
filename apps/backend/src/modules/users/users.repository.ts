@@ -107,6 +107,31 @@ export class UsersRepository {
     await executor.update(users).set({ role, updatedAt }).where(eq(users.id, id));
   }
 
+  /** La cuenta principal, bloqueada hasta que termine la transacción, o `null` si no hay. */
+  async lockPrincipal(executor: DbExecutor): Promise<UserRow | null> {
+    const [row] = await executor
+      .select()
+      .from(users)
+      .where(eq(users.isPrincipal, true))
+      .for('update');
+    return row ?? null;
+  }
+
+  /** Deja de ser la cuenta principal. */
+  async clearPrincipal(id: string, updatedAt: Date, executor: DbExecutor): Promise<void> {
+    await executor.update(users).set({ isPrincipal: false, updatedAt }).where(eq(users.id, id));
+  }
+
+  /** Pasa a ser la cuenta principal: administradora y activa (ADR-017, U19). */
+  async makePrincipal(id: string, updatedAt: Date, executor: DbExecutor): Promise<UserRow | null> {
+    const [row] = await executor
+      .update(users)
+      .set({ isPrincipal: true, role: 'ADMIN', status: 'ACTIVE', updatedAt })
+      .where(eq(users.id, id))
+      .returning();
+    return row ?? null;
+  }
+
   /** Bloquea la cuenta hasta que termine la transacción. */
   async lockById(id: string, executor: DbExecutor): Promise<UserRow | null> {
     const [row] = await executor.select().from(users).where(eq(users.id, id)).for('update');

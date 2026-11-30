@@ -4,8 +4,10 @@ import type { AdminGame, AdminUser, MatchView, RoomView } from '@gameboard/contr
 import { fourInARowEngine } from '@gameboard/game-engine';
 import { createFakeEngine } from '@gameboard/game-engine/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { DatabaseService } from '../src/database/database.service.js';
 import { type RealtimeEvent, RealtimeEvents } from '../src/modules/broadcast/realtime-events.js';
 import { GameSessionsService } from '../src/modules/game-sessions/game-sessions.service.js';
+import { UsersService } from '../src/modules/users/users.service.js';
 import { API, createTestApp, FRONTEND_ORIGIN, type TestApp } from './app.js';
 import { expectMatchesContract } from './contract.js';
 import { query, resetDatabase } from './database.js';
@@ -148,6 +150,7 @@ describe('administración', () => {
           displayName: 'Ana',
           role: 'USER',
           status: 'ACTIVE',
+          principal: false,
           createdAt: expect.any(String),
         },
       ]);
@@ -264,6 +267,75 @@ describe('administración', () => {
       expect(response.status, response.text).toBe(200);
       expect(response.body.data).toMatchObject({ role: 'ADMIN', status: 'SUSPENDED' });
       expect((await other.get('/admin/users')).status).toBe(401);
+    });
+
+    describe('la cuenta principal (U19)', () => {
+      /** Lo que hace `pnpm admin:principal`. Devuelve la principal anterior. */
+      const makePrincipal = (userId: string) =>
+        t.app
+          .get(DatabaseService)
+          .transaction((tx) => t.app.get(UsersService).makePrincipal(userId, tx));
+
+      it('nadie puede suspenderla, y la administración la señala', async () => {
+        const principal = await signUp(t, { username: 'principal' });
+        await makePrincipal(principal.me.userId);
+
+        const response = await admin.put(`/admin/users/${principal.me.userId}/status`, {
+          status: 'SUSPENDED',
+        });
+
+        expect(response.status, response.text).toBe(409);
+        expectMatchesContract('PUT', '/admin/users/{userId}/status', response);
+        expect(response.body.error.code).toBe('CANNOT_SUSPEND_PRINCIPAL');
+        expect((await principal.get('/admin/users')).status).toBe(200);
+        const listed = (await admin.get('/admin/users')).body.data.items as AdminUser[];
+        expect(
+          listed.map(({ username, role, status, principal }) => ({
+            username,
+            role,
+            status,
+            principal,
+          })),
+        ).toEqual([
+          { username: 'principal', role: 'ADMIN', status: 'ACTIVE', principal: true },
+          { username: 'admin', role: 'ADMIN', status: 'ACTIVE', principal: false },
+        ]);
+      });
+
+      it('elegirla le da el rol y la reactiva, y la anterior deja de serlo', async () => {
+        const ana = await signUp(t, { username: 'ana' });
+        await admin.put(`/admin/users/${ana.me.userId}/status`, { status: 'SUSPENDED' });
+
+        expect(await makePrincipal(admin.me.userId)).toBeNull();
+        const previous = await makePrincipal(ana.me.userId);
+
+        expect(previous?.id).toBe(admin.me.userId);
+        expect(
+          await query(`select username, role, status, is_principal from users order by username`),
+        ).toEqual([
+          { username: 'admin', role: 'ADMIN', status: 'ACTIVE', is_principal: false },
+          { username: 'ana', role: 'ADMIN', status: 'ACTIVE', is_principal: true },
+        ]);
+        // Elegir otra vez la misma no cambia nada.
+        expect(await makePrincipal(ana.me.userId)).toBeNull();
+      });
+
+      it('la base de datos impide dos principales, y que la principal no administre o esté suspendida', async () => {
+        await makePrincipal(admin.me.userId);
+        const ana = await signUp(t, { username: 'ana' });
+
+        await expect(
+          query(`update users set role = 'ADMIN', is_principal = true where id = $1`, [
+            ana.me.userId,
+          ]),
+        ).rejects.toThrow(/users_principal_unique/);
+        await expect(
+          query(`update users set status = 'SUSPENDED' where id = $1`, [admin.me.userId]),
+        ).rejects.toThrow(/users_principal_admin_active/);
+        await expect(
+          query(`update users set role = 'USER' where id = $1`, [admin.me.userId]),
+        ).rejects.toThrow(/users_principal_admin_active/);
+      });
     });
 
     it('nadie puede cambiar su propio estado, y una cuenta que no existe es USER_NOT_FOUND', async () => {

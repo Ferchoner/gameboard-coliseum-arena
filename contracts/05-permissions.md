@@ -102,7 +102,7 @@ Todas exigen el rol `ADMIN`. Un jugador sin ese rol recibe `FORBIDDEN`, y un an�
 | Operación | Administrador | Límite |
 |---|---|---|
 | Buscar cuentas: `GET /admin/users` | Sí | Ve el correo, el rol y el estado de cada cuenta |
-| Suspender o reactivar una cuenta: `PUT /admin/users/{userId}/status` | Sí | No puede suspender la suya, `CANNOT_CHANGE_OWN_STATUS` |
+| Suspender o reactivar una cuenta: `PUT /admin/users/{userId}/status` | Sí | No puede suspender la suya, `CANNOT_CHANGE_OWN_STATUS`, ni la cuenta principal, `CANNOT_SUSPEND_PRINCIPAL` (ADR-017, U19) |
 | Cerrar una sala: `POST /admin/rooms/{roomId}/close` | Sí | Si tenía una partida en curso, la anula |
 | Anular una partida: `POST /admin/matches/{matchId}/abort` | Sí | Solo si está en curso |
 | Listar todos los juegos y versiones: `GET /admin/games` | Sí | |
@@ -174,7 +174,7 @@ Estas decisiones no derivan de un ADR: se tomaron al escribir la matriz. Fueron 
 |---|---|---|---|
 | P1 | **El administrador no puede ver las partidas de otros.** Para verla necesita ser participante, como cualquiera. Sí puede anularla o cerrar su sala | Dejar que el administrador vea cualquier partida | No hay espectadores en el MVP, y la administración aprobada es mínima (ADR-008, punto 15). Añadirlo después es compatible |
 | P2 | **El anfitrión no tiene poderes propios una vez creada la sala.** No puede expulsar a nadie, cambiar las opciones ni ceder su papel. Lo único que lo distingue es que, si sale, la sala se cierra | Permitirle expulsar o cambiar opciones | Con salas públicas que empiezan solas, esos poderes aportan poco y añaden casos que programar y probar. Quien no esté conforme con una sala crea otra |
-| P3 | **Un administrador puede suspender a otro administrador**, pero no a sí mismo | Impedir que los administradores se suspendan entre sí | El rol solo se concede en la base de datos, a muy pocas personas. Impedirlo dejaría sin remedio rápido una cuenta de administrador comprometida |
+| P3 | **Un administrador puede suspender a otro administrador**, pero no a sí mismo | Impedir que los administradores se suspendan entre sí | El rol solo se concede en la base de datos, a muy pocas personas. Impedirlo dejaría sin remedio rápido una cuenta de administrador comprometida. *Afinada el 2026-11-30 (ADR-017, U19): nadie puede suspender la cuenta principal* |
 | P4 | **Solo dos roles guardados.** Miembro, anfitrión y participante se calculan de los datos | Guardar más roles o una tabla de permisos | Sigue la convención 9.15. Una relación con una sala concreta no es un rol de la cuenta |
 | P5 | **El rol de administrador solo añade las operaciones de `/admin`.** No da ningún permiso extra en salas ni en partidas, y no existe ninguna orden de administración por el canal de tiempo real | Que el rol abra también las operaciones normales | Mantiene la administración en un solo sitio, fácil de auditar |
 | P6 | **Un orden único de comprobaciones** para todas las operaciones (sección 7) | Dejar el orden a cada operación | La misma petición recibe siempre el mismo error, y las pruebas pueden contar con ello |

@@ -69,6 +69,7 @@ Nada es obligatorio en local. Para cambiar la base de datos, el registro de acti
 | `pnpm format` | Da formato al código |
 | `pnpm icons` | Vuelve a dibujar los iconos PNG de la aplicación instalable a partir de sus SVG. Solo hace falta si cambia un SVG, y usa el Chromium de las pruebas en navegador |
 | `pnpm admin:role <usuario> ADMIN` | Concede el rol de administrador a una cuenta, y con `USER` lo retira. Antes hay que construir con `pnpm build`. Cómo usar la administración, en [`docs/guia-administracion.md`](docs/guia-administracion.md) |
+| `pnpm admin:principal <usuario>` | Hace de la cuenta la principal: administradora, y nadie puede suspenderla ni retirarle el rol. Si estaba suspendida, la reactiva. Solo hay una |
 
 ## Orden de lectura
 

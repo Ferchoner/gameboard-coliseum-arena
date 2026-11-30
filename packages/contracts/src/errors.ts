@@ -70,6 +70,7 @@ export const ERROR_CATALOG = {
   // Administración
   USER_NOT_FOUND: { httpStatus: 404, realtime: false, engine: false, reaction: 'INFORM' },
   CANNOT_CHANGE_OWN_STATUS: { httpStatus: 409, realtime: false, engine: false, reaction: 'INFORM' },
+  CANNOT_SUSPEND_PRINCIPAL: { httpStatus: 409, realtime: false, engine: false, reaction: 'INFORM' },
   GAME_VERSION_NOT_FOUND: { httpStatus: 404, realtime: false, engine: false, reaction: 'INFORM' },
   ENGINE_NOT_REGISTERED: { httpStatus: 409, realtime: false, engine: false, reaction: 'INFORM' },
   GAME_VERSION_IS_CURRENT: { httpStatus: 409, realtime: false, engine: false, reaction: 'INFORM' },

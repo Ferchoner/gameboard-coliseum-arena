@@ -55,10 +55,10 @@ Cada código lleva una de estas seis reacciones.
 | Jugadores y catálogo | 2 |
 | Salas | 8 |
 | Partidas y juego | 9 |
-| Administración | 6 |
-| **Total** | **41** |
+| Administración | 7 |
+| **Total** | **42** |
 
-De los 41, cuatro los añadió este catálogo (sección 10). Los otros 37 ya estaban en los contratos.
+De los 42, cuatro los añadió este catálogo (sección 10) y uno, `CANNOT_SUSPEND_PRINCIPAL`, la decisión U19 del ADR-017. Los otros 37 ya estaban en los contratos.
 
 En las tablas, la columna **API** da el estado HTTP, **TR** indica si el código puede llegar en un `COMMAND_REJECTED` del canal de tiempo real y **Motor** si lo emite el motor de juego.
 
@@ -146,6 +146,7 @@ Códigos que solo aparecen en las operaciones de administración. Estas operacio
 |---|---|---|---|---|---|
 | `USER_NOT_FOUND` | La cuenta no existe | 404 | | | Informar |
 | `CANNOT_CHANGE_OWN_STATUS` | Un administrador no puede suspender su propia cuenta | 409 | | | Informar |
+| `CANNOT_SUSPEND_PRINCIPAL` | Nadie puede suspender la cuenta principal (ADR-017, U19) | 409 | | | Informar |
 | `GAME_VERSION_NOT_FOUND` | La versión no existe | 404 | | | Informar |
 | `ENGINE_NOT_REGISTERED` | No se puede activar una versión cuyo motor no está en el servidor | 409 | | | Informar |
 | `GAME_VERSION_IS_CURRENT` | No se puede desactivar la versión vigente de un juego | 409 | | | Informar |

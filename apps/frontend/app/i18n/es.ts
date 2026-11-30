@@ -441,6 +441,7 @@ export const es = {
     // Administración
     USER_NOT_FOUND: 'Esa cuenta no existe.',
     CANNOT_CHANGE_OWN_STATUS: 'No puedes cambiar el estado de tu propia cuenta.',
+    CANNOT_SUSPEND_PRINCIPAL: 'La cuenta principal no se puede suspender.',
     GAME_VERSION_NOT_FOUND: 'Esa versión del juego no existe.',
     ENGINE_NOT_REGISTERED: 'Esa versión no se puede activar porque el servidor no tiene su motor.',
     GAME_VERSION_IS_CURRENT:
