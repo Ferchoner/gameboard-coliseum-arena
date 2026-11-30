@@ -21,7 +21,7 @@ Una plataforma web para jugar juegos de mesa en línea contra otras personas, en
 
 ## Cómo ejecutarlo en local
 
-Hace falta [Node.js](https://nodejs.org/) 26.13 o posterior de la línea 26, [pnpm](https://pnpm.io/) 12 y [Docker](https://www.docker.com/) para la base de datos. Se ha probado en Linux. Windows y macOS están previstos, pero todavía sin probar.
+Hace falta [Node.js](https://nodejs.org/) 26.13 o posterior de la línea 26, [pnpm](https://pnpm.io/) 12 y [Docker](https://www.docker.com/) para la base de datos. Se ha probado en Linux y en Windows 11, con PowerShell y Docker Desktop. macOS está previsto, pero todavía sin probar.
 
 ```sh
 pnpm install     # instala las dependencias de todos los paquetes
