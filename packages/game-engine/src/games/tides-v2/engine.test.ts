@@ -137,7 +137,12 @@ describe('el catálogo propio (anexo 0.4)', () => {
     for (const season of SEASONS) {
       expect(BIRDS.filter((card) => card.season === season)).toHaveLength(9);
     }
-    const roundEnd = ['PEARL_PER_ACTIVE', 'POINTS_ON_CLAIM', 'PEARLS_FOR_POINTS', 'SETS_FOR_POINTS'];
+    const roundEnd = [
+      'PEARL_PER_ACTIVE',
+      'POINTS_ON_CLAIM',
+      'PEARLS_FOR_POINTS',
+      'SETS_FOR_POINTS',
+    ];
     for (const card of BIRDS) {
       const expected =
         card.power.kind === 'SPACE'
@@ -727,9 +732,7 @@ describe('los poderes de las aves (anexo 0.4, sección 5)', () => {
       draft.faces['0E0'] = 'WATER';
       draft.faces['0E1'] = 'AIR';
     });
-    expect(rejection(state, 0, { type: 'SET_FACE', bird: 'B16', die: '0B0' })).toBe(
-      'BAD_TARGET',
-    );
+    expect(rejection(state, 0, { type: 'SET_FACE', bird: 'B16', die: '0B0' })).toBe('BAD_TARGET');
     const { state: next, events } = apply(state, 0, {
       type: 'SET_FACE',
       bird: 'B16',
@@ -738,9 +741,7 @@ describe('los poderes de las aves (anexo 0.4, sección 5)', () => {
     expect(next.faces['0E0']).toBe('FIRE');
     expect(types(events)).toEqual(['FACE_SET']);
     expect(activeSeats(next)).toEqual([0]);
-    expect(rejection(next, 0, { type: 'SET_FACE', bird: 'B16', die: '0E1' })).toBe(
-      'ALREADY_USED',
-    );
+    expect(rejection(next, 0, { type: 'SET_FACE', bird: 'B16', die: '0E1' })).toBe('ALREADY_USED');
     expect(rejection(state, 1, { type: 'SET_FACE', bird: 'B16', die: '1E0' })).toBe(
       'NOT_YOUR_TURN',
     );
@@ -884,10 +885,7 @@ describe('los poderes de las aves (anexo 0.4, sección 5)', () => {
 
     const boarding = edit(setup({ row: ROW }), (draft) => {
       draft.faces['0B0'] = 'SAIL';
-      draft.birdPiles.WINTER = [
-        'B33',
-        ...draft.birdPiles.WINTER.filter((one) => one !== 'B33'),
-      ];
+      draft.birdPiles.WINTER = ['B33', ...draft.birdPiles.WINTER.filter((one) => one !== 'B33')];
     });
     const { state: waiting } = apply(boarding, 0, {
       type: 'PLACE',

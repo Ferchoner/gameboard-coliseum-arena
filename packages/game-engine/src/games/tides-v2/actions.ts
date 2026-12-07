@@ -41,7 +41,6 @@ import {
   seatOf,
   SET_POINTS,
   settlePending,
-  spaceSeason,
   type TidesSlot,
   type TidesState,
 } from './rules.js';
@@ -122,20 +121,18 @@ function gatherIsland(
   let amount = 1;
   if (face === 'WATER') amount += 2;
   if (kind === 'BOAT') {
-    amount += powersAboard(draft, seat, 'EXTRA_ON_PLACE').filter((one) => one.season === season)
-      .length;
+    amount += powersAboard(draft, seat, 'EXTRA_ON_PLACE').filter(
+      (one) => one.season === season,
+    ).length;
   }
   gain(draft, seat, reward, amount, events);
 }
 
 /** Las quemas opcionales de las aves `BURN_ON_PLACE` de una estación o del puerto (R5). */
-function burnsOnPlace(
-  draft: TidesState,
-  seat: Seat,
-  where: TidesSeason | 'PORT',
-): void {
-  const count = powersAboard(draft, seat, 'BURN_ON_PLACE').filter((one) => one.season === where)
-    .length;
+function burnsOnPlace(draft: TidesState, seat: Seat, where: TidesSeason | 'PORT'): void {
+  const count = powersAboard(draft, seat, 'BURN_ON_PLACE').filter(
+    (one) => one.season === where,
+  ).length;
   for (let index = 0; index < count; index += 1) draft.pending.push({ kind: 'BURN' });
 }
 

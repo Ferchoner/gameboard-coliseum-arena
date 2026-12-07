@@ -115,8 +115,22 @@ describe('qué juegos sabe mostrar la aplicación (ADR-018, decisión Z5)', () =
 
   it('sabe mostrar Mareas 1 y da un nombre a cada uno de sus cuatro asientos (ADR-023)', () => {
     expect(knowsGame('tides', '1.0.0')).toBe(true);
-    expect(knowsGame('tides', '2.0.0')).toBe(false);
+    expect(knowsGame('tides', '3.0.0')).toBe(false);
     expect(gameUi('tides', '1.0.0')?.seatNames).toHaveLength(4);
+  });
+
+  it('sabe mostrar Mareas 2, con su propio tablero, al lado de la 1 (anexo 0.4)', () => {
+    expect(knowsGame('tides', '2.0.0')).toBe(true);
+    expect(gameUi('tides', '2.0.0')).not.toBe(gameUi('tides', '1.0.0'));
+    expect(gameUi('tides', '2.0.0')?.seatNames).toHaveLength(4);
+  });
+
+  it('tiene un texto para cada motivo con el que Mareas 2 rechaza una jugada', () => {
+    const v1 = Object.keys(gameUi('tides', '1.0.0')?.rejections ?? {});
+    const v2 = Object.keys(gameUi('tides', '2.0.0')?.rejections ?? {});
+    expect(v2.sort()).toEqual(
+      [...v1.filter((one) => one !== 'SPACE_SHOALED'), 'SPACE_BURNED'].sort(),
+    );
   });
 
   it('tiene un texto para cada motivo con el que Mareas rechaza una jugada', () => {
