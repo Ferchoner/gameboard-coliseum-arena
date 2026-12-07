@@ -190,7 +190,10 @@ function play(
     }
     state = next;
     checkState(engine, state, playerCount, report);
-    if (playerCount === 2 && random() < 0.1) checkRetirements(engine, state, report);
+    // Tras la jugada que termina la partida ya no hay a quién retirar (7.18 habla de partidas en curso).
+    if (playerCount === 2 && random() < 0.1 && !engine.getStatus(state).finished) {
+      checkRetirements(engine, state, report);
+    }
   }
   report(`una partida no terminó en ${maxSteps} pasos`);
 }

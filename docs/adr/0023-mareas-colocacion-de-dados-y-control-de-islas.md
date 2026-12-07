@@ -7,7 +7,7 @@
 | **Decide** | Fernando Hernandez Argueta |
 | **Parte de** | La petición del 2026-11-20 de revisar otro juego comercial ya existente, *Brew*, para llevarlo a la plataforma |
 | **Depende de** | Contrato del motor (M7, M8, M10, M11), regla 7.2 (ADR-009), ADR-018 (Z1 a Z8), ADR-019 (F9 enmendada, X15, X16), ADR-020 (DO18 a DO21), ADR-022 (CA1, CA19, aviso neutro), `docs/guia-nuevo-juego.md` |
-| **Anexo** | [Catálogo de Mareas](0023-anexo-catalogo-mareas.md): dados, puerto, islas, aves, encargos y cofradías |
+| **Anexo** | [Catálogo de Mareas](0023-anexo-catalogo-mareas.md): dados, puerto, islas, aves, encargos y cofradías (versión 1.0.0). [Anexo 0.4](0023-anexo-catalogo-mareas-v0.4.md), aceptado el 2026-12-07: dados de elemento, quemar, estación por casilla, 36 aves distintas y 9 usos de encargo (versión 2.0.0) |
 | **Revisado sobre** | `main` en `8299e31` (fusión de la PR #20) |
 
 Las decisiones se llaman **MA1 a MA20** (de "Mareas"). Todas quedaron aceptadas el 2026-11-21 (sección 9). Las dudas que quedan sobre las reglas están en la **sección 8**.
