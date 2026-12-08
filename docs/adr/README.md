@@ -28,7 +28,7 @@ Cada archivo de esta carpeta recoge una decisión de arquitectura aceptada, con 
 | [ADR-020](0020-domino-y-asientos-retirados.md) | Dominó y asientos retirados con más de dos jugadores | Aceptada | Ninguno |
 | [ADR-021](0021-despliegue-local-con-dominio.md) | Despliegue local con dominio y acceso desde otras redes | Aceptada | Ninguno |
 | [ADR-022](0022-cinco-a-ciegas-y-jugadas-fuera-de-turno.md) | Cinco a ciegas y jugadas fuera de turno | Aceptada | Ninguno |
-| [ADR-023](0023-mareas-colocacion-de-dados-y-control-de-islas.md) | Mareas, colocación de dados y control de islas, con su [anexo de catálogo](0023-anexo-catalogo-mareas.md) | Aceptada | Ninguno |
+| [ADR-023](0023-mareas-colocacion-de-dados-y-control-de-islas.md) | Mareas, colocación de dados y control de islas, con su [anexo de catálogo](0023-anexo-catalogo-mareas.md) (versión 1.0.0) y el [anexo 0.4](0023-anexo-catalogo-mareas-v0.4.md) (versión 2.0.0) | Aceptada | Ninguno |
 
 ## Decisiones aplazadas
 

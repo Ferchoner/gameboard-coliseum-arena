@@ -36,6 +36,10 @@
     "./tides": {
       "types": "./dist/games/tides/types.d.ts",
       "default": "./dist/games/tides/types.js"
+    },
+    "./tides-v2": {
+      "types": "./dist/games/tides-v2/types.d.ts",
+      "default": "./dist/games/tides-v2/types.js"
     }
   },
   "files": [

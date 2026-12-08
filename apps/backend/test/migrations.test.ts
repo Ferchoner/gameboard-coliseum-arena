@@ -39,12 +39,12 @@ describe('migraciones', () => {
     await query(`drop database if exists ${name}`);
   });
 
-  it('dan de alta Cuatro en raya activo, y Batalla naval, Dominó, Cinco a ciegas y Mareas inactivos, cada uno con su versión', async () => {
+  it('dan de alta Cuatro en raya activo, y Batalla naval, Dominó, Cinco a ciegas y Mareas inactivos, cada uno con sus versiones', async () => {
     const rows = await fresh(
       `select games.slug, games.name, games.status, game_versions.version,
               game_versions.status as version_status, game_versions.is_current
        from games join game_versions on game_versions.game_id = games.id
-       order by games.slug`,
+       order by games.slug, game_versions.version`,
     );
 
     expect(rows).toEqual([
@@ -90,6 +90,15 @@ describe('migraciones', () => {
         name: 'Mareas',
         status: 'INACTIVE',
         version: '1.0.0',
+        version_status: 'INACTIVE',
+        is_current: false,
+      },
+      // Una versión nueva también llega inactiva, al lado de la anterior (anexo 0.4).
+      {
+        slug: 'tides',
+        name: 'Mareas',
+        status: 'INACTIVE',
+        version: '2.0.0',
         version_status: 'INACTIVE',
         is_current: false,
       },

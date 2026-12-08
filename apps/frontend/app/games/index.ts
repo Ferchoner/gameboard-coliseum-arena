@@ -4,6 +4,7 @@ import { dominoesTexts } from './dominoes';
 import { fourInARowTexts } from './four-in-a-row';
 import { navalBattleTexts } from './naval-battle';
 import { tidesTexts } from './tides';
+import { tidesV2Texts } from './tides-v2';
 import type { GameUi } from './game-ui';
 import { gameUiKey } from './keys';
 
@@ -35,6 +36,10 @@ const GAME_UIS: Readonly<Record<string, GameUi>> = {
   'tides@1': {
     ...tidesTexts,
     board: defineAsyncComponent(() => import('./tides/TidesBoard.vue')),
+  },
+  'tides@2': {
+    ...tidesV2Texts,
+    board: defineAsyncComponent(() => import('./tides-v2/TidesBoard.vue')),
   },
 };
 

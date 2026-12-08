@@ -4,6 +4,7 @@ import { dominoesEngine } from './games/dominoes/engine.js';
 import { fourInARowEngine } from './games/four-in-a-row/engine.js';
 import { navalBattleEngine } from './games/naval-battle/engine.js';
 import { tidesEngine } from './games/tides/engine.js';
+import { tidesV2Engine } from './games/tides-v2/engine.js';
 
 /**
  * Los motores que la plataforma tiene disponibles.
@@ -20,4 +21,5 @@ export const GAME_ENGINES: readonly AnyGameEngine[] = [
   dominoesEngine,
   blindFiveEngine,
   tidesEngine,
+  tidesV2Engine,
 ];

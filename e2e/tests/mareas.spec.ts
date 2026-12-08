@@ -7,8 +7,12 @@ import { fetchMatch, type Player, seatOf, sendAction, signUp } from '../support/
  * Mareas en varios navegadores (ADR-023): tres personas empiezan una
  * partida, quien tiene el turno coloca un dado en el puerto desde el
  * tablero, resuelve lo que pide y pasa el turno; todos lo ven, y el
- * servidor rechaza un dado que no es de quien juega.
+ * servidor rechaza un dado que no es de quien juega. Al final, la versión
+ * 2.0.0 (anexo 0.4) se hace vigente y se juega su primer turno. Las pruebas
+ * de este archivo van en orden, porque cambian la versión vigente.
  */
+
+test.describe.configure({ mode: 'serial' });
 
 interface TidesView {
   readonly round: number;
@@ -165,5 +169,51 @@ test('en el móvil, el tablero de cuatro cabe a lo ancho', async ({ browser }) =
     await expect(page.locator('.td-seat')).toHaveCount(4);
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width).toBeLessThanOrEqual(390);
+  }
+});
+
+test('Mareas 2.0.0: con dos, el tablero muestra los elementos y el puerto nuevo', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const admin = await signUp(browser, 'admin2');
+  grantAdmin(admin.name);
+  const api = await adminApi(admin);
+  for (const [path, data] of [
+    ['admin/games/tides/versions/2.0.0/status', { status: 'ACTIVE' }],
+    ['admin/games/tides/current-version', { gameVersion: '2.0.0' }],
+  ] as const) {
+    const response = await api.put(path, { data });
+    expect(response.status(), await response.text()).toBe(200);
+  }
+  await api.dispose();
+  await admin.page.context().close();
+
+  const players = await Promise.all(['eva', 'flor'].map((prefix) => signUp(browser, prefix)));
+  const { matchId, bySeat } = await startMatch(players);
+  const first = bySeat[0] as Player;
+  expect((await fetchMatch(first, matchId)).gameVersion).toBe('2.0.0');
+
+  const start = viewOf(await fetchMatch(first, matchId));
+  for (const { page } of players) {
+    await expect(page.locator('[data-island]')).toHaveCount(3);
+    await expect(page.locator('[data-port]')).toHaveCount(5);
+    await expect(page.locator('[data-port="WATER"]')).toContainText('Agua');
+    await expect(page.locator('[data-port="FIRE"]')).toContainText('Fuego');
+    await expect(page.locator('.td-own .td-die.element')).toHaveCount(2);
+  }
+
+  // Un dado en la casilla de cualquier dado 1: un ingrediente a elegir.
+  const die = start.seats[0]?.pool[0]?.id as string;
+  await first.page.locator(`[data-die="${die}"]`).click();
+  await first.page.locator('[data-port="ANY_1"]').click();
+  await expect(first.page.locator('[data-pending]')).toBeVisible();
+  await first.page.locator('[data-ingredients="ALGAE"]').click();
+  await expect(first.page.locator('[data-ingredient="0-ALGAE"]')).toContainText('1');
+  const after = viewOf(await fetchMatch(first, matchId));
+  if (after.turn?.seat === 0) await first.page.locator('[data-end-turn]').click();
+  for (const { page } of players) {
+    await expect(page.locator('[data-port="ANY_1"] .td-die')).toHaveCount(1);
+    await expect(page.locator('.td-seat[data-seat="1"]')).toContainText('juega');
   }
 });

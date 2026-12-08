@@ -1618,7 +1618,8 @@ button.naval-cell:not(:disabled):focus-visible {
   cursor: pointer;
 }
 
-.td-space.shoal {
+.td-space.shoal,
+.td-space.burned {
   background: repeating-linear-gradient(
     45deg,
     var(--bg),
@@ -1635,11 +1636,13 @@ button.naval-cell:not(:disabled):focus-visible {
 }
 
 .td-space-need,
-.td-shoal {
+.td-shoal,
+.td-burned {
   font-size: 0.8rem;
 }
 
-.td-shoal {
+.td-shoal,
+.td-burned {
   font-weight: 700;
 }
 
@@ -1669,7 +1672,8 @@ button.naval-cell:not(:disabled):focus-visible {
   color: #10131a;
 }
 
-.td-die.weather {
+.td-die.weather,
+.td-die.element {
   border-radius: 50%;
   border-style: dashed;
 }
@@ -1948,6 +1952,32 @@ button.naval-cell:not(:disabled):focus-visible {
   background: linear-gradient(135deg, var(--td-summer) 50%, var(--td-autumn) 50%);
 }
 
+/* En Mareas 2.0.0 hay islas de cualquier pareja de estaciones. */
+.td-island.two-seasons.land-spring.land-autumn {
+  background: linear-gradient(135deg, var(--td-spring) 50%, var(--td-autumn) 50%);
+}
+
+.td-island.two-seasons.land-summer.land-winter {
+  background: linear-gradient(135deg, var(--td-summer) 50%, var(--td-winter) 50%);
+}
+
+/* Y cada casilla lleva su estación en el borde izquierdo. */
+.td-space.season-spring {
+  border-left: 6px solid var(--td-spring);
+}
+
+.td-space.season-summer {
+  border-left: 6px solid var(--td-summer);
+}
+
+.td-space.season-autumn {
+  border-left: 6px solid var(--td-autumn);
+}
+
+.td-space.season-winter {
+  border-left: 6px solid var(--td-winter);
+}
+
 /* Quien la domina pone su color en la orilla. */
 .td-island.led {
   border-color: var(--seat-color);
@@ -1986,7 +2016,8 @@ button.naval-cell:not(:disabled):focus-visible {
   font-size: 0.8rem;
 }
 
-.td-space.shoal {
+.td-space.shoal,
+.td-space.burned {
   background: repeating-linear-gradient(
     45deg,
     rgb(255 255 255 / 55%),
@@ -2119,6 +2150,39 @@ button.naval-cell:not(:disabled):focus-visible {
 
 .td-die.weather.face-breeze {
   background: #7fd8d2;
+}
+
+/* Mareas 2.0.0: los dados de elemento, con su color (anexo 0.4): fuego
+ * rojo, agua azul y aire blanco. El aro de puntos, el de su dueño. */
+.td-die.element {
+  border-width: 3px;
+  color: var(--td-ink);
+}
+
+.td-die.element.face-fire {
+  background: #d8432f;
+  color: #ffffff;
+}
+
+.td-die.element.face-water {
+  background: #2f6fd8;
+  color: #ffffff;
+}
+
+.td-die.element.face-air {
+  background: #ffffff;
+}
+
+/* Una casilla quemada, con un tono de brasa. */
+.td-space.burned {
+  border-color: #b3412e;
+}
+
+/* La estación de cada casilla en las islas de dos estaciones. */
+.td-space-season {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
 /* Mareas: encargos y aves como cartas, igual que en la mesa. */

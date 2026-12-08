@@ -7,6 +7,8 @@ import { COLUMN_COUNT } from './games/four-in-a-row/engine.js';
 import { GRID_SIZE, type NavalBattleState } from './games/naval-battle/engine.js';
 import type { TidesState } from './games/tides/engine.js';
 import { candidateActions as tidesCandidates } from './games/tides/legal.js';
+import type { TidesState as TidesV2State } from './games/tides-v2/engine.js';
+import { candidateActions as tidesV2Candidates } from './games/tides-v2/legal.js';
 import { checkEngineConformance, type ConformanceFixture } from './testing/conformance.js';
 import {
   createFakeEngine,
@@ -115,6 +117,18 @@ const FIXTURES: Readonly<Record<string, ConformanceFixture>> = {
     maxSteps: 3000,
     candidateActions: (state, seat) => [
       ...tidesCandidates(state as TidesState, seat),
+      { type: 'OTRA_COSA' },
+    ],
+  },
+  'tides@2.0.0': {
+    settings: {},
+    // Las mismas jugadas que la 1.0.0, más fijar la cara de un dado de
+    // elemento con un ave y las respuestas nuevas (perla, quemar, cambiar
+    // por perlas, elecciones de fin de ronda).
+    games: 12,
+    maxSteps: 3000,
+    candidateActions: (state, seat) => [
+      ...tidesV2Candidates(state as TidesV2State, seat),
       { type: 'OTRA_COSA' },
     ],
   },
