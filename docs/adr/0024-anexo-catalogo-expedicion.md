@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Estado** | **Propuesta, versión 0.1** (2026-12-09). Pendiente de revisión de quien decide. Los valores se ajustan con la simulación del motor antes de activar el juego |
+| **Estado** | La versión 0.1 se aceptó el 2026-12-09, al autorizar la construcción. **Versión 0.2, aceptada** (2026-12-09): cambia el coste de cinco cartas tras la simulación de equilibrio (sección 8) |
 | **Fecha** | 2026-12-09 |
 | **Parte de** | [ADR-024, Expedición](0024-expedicion-construccion-de-mazo-y-carrera.md), decisiones EX3, EX4, EX15 y EX20 |
 
@@ -114,7 +114,7 @@ Las 24 que no son de Paso se barajan y forman el mazo de la ruta; sus 2 de arrib
 
 | Ruta | Tipo | Carta | Coste | Puntos | Efecto |
 |---|---|---|---|---|---|
-| **Costa** | Movimiento | **Bajamar** | 4 | 1 | Avanza 1 en la ruta de la costa y 1 en otra ruta, la que elijas |
+| **Costa** | Movimiento | **Bajamar** | 5 | 1 | Avanza 1 en la ruta de la costa y 1 en otra ruta, la que elijas |
 | | Mano | **Mensaje en una botella** | 3 | 0 | Roba 1 carta. Si después tienes en la mano otra carta de la costa, roba 1 más |
 | | Recursos | **Marisqueo** | 3 | 0 | Gana 1 de energía por cada explorador tuyo en la casilla 6 o más allá |
 | | Rivales | **Remo compartido** | 2 | 0 | Avanza 2 en la ruta de la costa. Después, el rival que elijas avanza 1 en la ruta de la costa (sin hallazgos) |
@@ -124,16 +124,16 @@ Las 24 que no son de Paso se barajan y forman el mazo de la ruta; sus 2 de arrib
 | | Mazo | **Senda abierta** | 4 | 0 | Este turno, cada carta que compres cuesta 1 menos (mínimo 1). Varias no se suman |
 | **Volcán** | Movimiento | **Ascenso forzado** | 5 | 1 | Avanza 2 en la ruta del volcán. Si así llegas a un refugio o lo pasas, avanza además 1 en cualquier ruta |
 | | Mano | **Fumarola** | 4 | 0 | Roba 2 cartas. Después puedes descartar las cartas de tu mano que quieras: ganas 1 de energía por cada una |
-| | Recursos | **Géiser** | 4 | 1 | Gana 1 de energía por cada carta que hayas jugado antes este turno, por su efecto o por energía (máximo 4) |
+| | Recursos | **Géiser** | 3 | 1 | Gana 1 de energía por cada carta que hayas jugado antes este turno, por su efecto o por energía (máximo 4) |
 | | Mazo | **Ceniza** | 3 | 0 | Elimina del juego 1 Descanso de tu mano o de tu descarte. Gana 1 de energía |
-| **Río** | Movimiento | **Corriente** | 4 | 1 | Avanza 2 tu explorador más atrasado. Si hay empate, eliges cuál |
+| **Río** | Movimiento | **Corriente** | 5 | 1 | Avanza 2 tu explorador más atrasado. Si hay empate, eliges cuál |
 | | Mano | **Remanso** | 3 | 0 | Mira las 3 cartas de arriba de tu mazo. Pon 1 en tu mano y las otras encima del mazo, en el orden que quieras |
 | | Recursos | **Pesca de río** | 3 | 0 | Gana 2 de energía. Si tienes 2 provisiones o menos, gana además 1 provisión |
 | | Rivales | **Crecida** | 5 | 1 | Avanza 1 en la ruta del río. Cada rival con cartas en la mano **elige 1 y la descarta** (EX8) |
 | **Cuevas** | Movimiento | **Túnel** | 6 | 1 | Lleva uno de tus exploradores que esté antes de la casilla 12 al siguiente refugio de su ruta, sin recibir los hallazgos del camino |
 | | Mano | **Antorcha** | 2 | 0 | Roba 1 carta. Si es un Descanso, descártalo y roba otra (solo una vez) |
-| | Recursos | **Veta de cristal** | 4 | 2 | Gana 2 de energía |
-| | Mazo | **Eco** | 5 | 1 | Repite el efecto de la última carta que jugaste este turno por su efecto. No sirve con otro Eco |
+| | Recursos | **Veta de cristal** | 3 | 2 | Gana 2 de energía |
+| | Mazo | **Eco** | 4 | 1 | Repite el efecto de la última carta que jugaste este turno por su efecto. No sirve con otro Eco |
 
 ### 5.3 Aclaraciones
 
@@ -154,12 +154,55 @@ Las 24 que no son de Paso se barajan y forman el mazo de la ruta; sus 2 de arrib
 | Mano inicial | 3, 4, 5 y 6 cartas por orden de asiento; después, 5 |
 | Mercado | 9 huecos: 3 montones básicos y 2 cartas de cada mazo de ruta |
 
-## 7. Lo que falta para cerrar el catálogo
+## 7. Lo que faltaba para cerrar el catálogo
 
-1. **Revisión de quien decide:** nombres, efectos y valores. Cambiar lo que no guste antes de escribir el motor.
-2. **Simulación de equilibrio** con el motor (ADR-024, EX4): tasa de victoria por asiento, puntos por fuente (sellos, cartas, exploradores sin llegar), turnos por partida y qué cartas aparecen en las partidas ganadas. Lo que preocupa de antemano:
-   - **Ceniza**: eliminar Descansos puede ser demasiado fuerte en un juego sin otra forma de adelgazar el mazo.
-   - **Túnel**: puede valer hasta 5 casillas por 6 de coste; quizá deba costar 7.
-   - **Eco** con una carta de avance 3: avanza 6 por dos cartas; vigilar.
-   - **Veta de cristal**: 2 puntos con coste 4 puede convertirla en la compra obvia al final.
-3. Los ajustes se publican como una versión nueva de este anexo, como en Mareas.
+1. *Hecho el 2026-12-09:* quien decide aceptó la versión 0.1 al autorizar la construcción.
+2. *Hecho el 2026-12-09:* la simulación de equilibrio con el motor (sección 8). Lo que preocupaba de antemano quedó así:
+   - **Ceniza** no resultó demasiado fuerte: quien la tiene gana más o menos lo de la media.
+   - **Túnel** quedó algo por debajo de la media con coste 6; no se encarece.
+   - **Eco** y **Veta de cristal** quedaron por debajo de la media; se abaratan en 1.
+3. Los ajustes van en esta versión 0.2, que quien decide aceptó el 2026-12-09.
+
+## 8. Simulación de equilibrio (versión 0.2)
+
+`simulation.ts` juega partidas entre jugadores automáticos. El jugador "voraz" sigue reglas sencillas, como una persona que empieza: juega primero lo que roba, después lo que mueve; juega por energía los Descansos y las cartas de rutas ya terminadas; resuelve cada decisión con una regla fija y compra la carta que más vale de las que puede pagar, gastando provisiones si hace falta. Es una aproximación, no un rival fuerte. Los números son de 400 partidas por número de jugadores, con los valores de la versión 0.2:
+
+| Jugadores | Partidas sin terminar | Turnos por jugador | Puntos del ganador (media, mín.–máx.) | Media de todos | Victorias por asiento |
+|---|---|---|---|---|---|
+| 2 | 0 | 16,8 | 43,1 (34–55) | 36,3 | 232, 169 |
+| 3 | 0 | 16,0 | 42,7 (34–52) | 33,9 | 135, 134, 138 |
+| 4 | 0 | 14,8 | 45,5 (35–56) | 32,6 | 71, 83, 122, 130 |
+
+(Las victorias suman algo más que las partidas porque cuentan los empates.)
+
+**Puntos por fuente**, por jugador y partida: con 2, sellos 29,5, cartas 4,0 y exploradores sin llegar 2,7; con 3, 26,3, 3,5 y 4,1; con 4, 25,0, 3,0 y 4,6. Los sellos deciden la partida, como en el original.
+
+**Duración:** de 15 a 17 turnos por jugador, dentro de lo que calculaba EX12.
+
+**Cartas.** La tasa de victoria de quien compró cada carta, frente a la media (1/2, 1/3 y 1/4), con la versión 0.1 marcaba cinco cartas fuera de rango:
+
+| Carta | 0.1 | Victorias con 2, 3 y 4 (0.1) | 0.2 | Victorias con 2, 3 y 4 (0.2) |
+|---|---|---|---|---|
+| Bajamar | coste 4 | 0,72 · 0,49 · 0,47 | coste 5 | 0,65 · 0,48 · 0,43 |
+| Corriente | coste 4 | 0,65 · 0,56 · 0,50 | coste 5 | 0,62 · 0,50 · 0,42 |
+| Géiser | coste 4 | 0,37 · 0,23 · 0,16 | coste 3 | 0,41 · 0,28 · 0,19 |
+| Veta de cristal | coste 4 | 0,44 · 0,27 · 0,13 | coste 3 | 0,51 · 0,29 · 0,18 |
+| Eco | coste 5 | 0,44 · 0,31 · 0,17 | coste 4 | 0,47 · 0,25 · 0,15 |
+
+Bajamar y Corriente siguen por encima y Géiser y Eco por debajo, pero más cerca. No se tocan más porque el jugador automático juega peor las cartas que piden pensar (Eco, Géiser) y mejor las que solo mueven; con partidas reales se verá mejor.
+
+**Lo que queda por vigilar:**
+
+- **El orden de los asientos con 4.** El último asiento gana casi el doble que el primero (130 frente a 71). La mano escalonada (3, 4, 5 y 6 cartas) es la del original; con jugadores automáticos parece compensar de más. No se cambia sin datos de partidas reales.
+- **Con 2, el primer asiento** gana algo más (58 %).
+- Los básicos: el Atajo es la compra más común (lo compran casi todos los jugadores) y no destaca en victorias; la Cantimplora y los Prismáticos casi no se compran.
+
+## 9. Cambios de la versión 0.2
+
+| Carta | 0.1 | 0.2 |
+|---|---|---|
+| Bajamar | coste 4 | coste 5 |
+| Corriente | coste 4 | coste 5 |
+| Géiser | coste 4 | coste 3 |
+| Veta de cristal | coste 4 | coste 3 |
+| Eco | coste 5 | coste 4 |

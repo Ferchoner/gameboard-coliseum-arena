@@ -170,4 +170,36 @@ describe('qué juegos sabe mostrar la aplicación (ADR-018, decisión Z5)', () =
     );
     expect(ui?.endText({ winners: [], seats: [] })).toBeNull();
   });
+
+  it('sabe mostrar Expedición y da un nombre a cada uno de sus cuatro asientos (ADR-024)', () => {
+    expect(knowsGame('expedition', '1.0.0')).toBe(true);
+    expect(knowsGame('expedition', '2.0.0')).toBe(false);
+    expect(gameUi('expedition', '1.0.0')?.seatNames).toHaveLength(4);
+  });
+
+  it('tiene un texto para cada motivo con el que Expedición rechaza una jugada', () => {
+    expect(Object.keys(gameUi('expedition', '1.0.0')?.rejections ?? {}).sort()).toEqual(
+      [
+        'BAD_CHOICE',
+        'CANNOT_AFFORD',
+        'CARD_NOT_IN_HAND',
+        'MALFORMED_ACTION',
+        'MARKET_SLOT_EMPTY',
+        'NOT_ENOUGH_PROVISIONS',
+        'NO_EFFECT',
+        'NO_PENDING_DECISION',
+        'PENDING_DECISION',
+      ].sort(),
+    );
+  });
+
+  it('dice cómo terminó Expedición: con cuántos puntos ganó o si la victoria fue compartida', () => {
+    const ui = gameUi('expedition', '1.0.0');
+    const seat = (total: number) => ({ score: { total } });
+    expect(ui?.endText({ winners: [0], seats: [seat(44), seat(30)] })).toBe('Ganó con 44 puntos.');
+    expect(ui?.endText({ winners: [0, 1], seats: [seat(40), seat(40)] })).toBe(
+      'Victoria compartida, con 40 puntos.',
+    );
+    expect(ui?.endText({ winners: [], seats: [] })).toBeNull();
+  });
 });

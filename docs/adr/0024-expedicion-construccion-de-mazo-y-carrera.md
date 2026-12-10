@@ -324,6 +324,21 @@ El 2026-12-09 quien decide aceptó **todas las recomendaciones** de este ADR: EX
 
 **No queda autorizado el código.** El siguiente paso es el anexo del catálogo (EX20); la pull request necesita una autorización explícita aparte, como pide la regla 10 del proyecto.
 
+*Añadido el 2026-12-09:* quien decide aceptó la versión 0.1 del anexo y autorizó la construcción "tal como se dice en el anexo".
+
+---
+
+## 10. Lo que resultó al construir
+
+Ajustes de detalle hechos al construir, dentro de lo aceptado. Ninguno cambia una regla.
+
+- **Cartas con identificador.** Cada carta lleva un identificador único en la partida, `TIPO#n` (por ejemplo `COAST_2#3`); las jugadas nombran la carta concreta. La vista enseña los tipos de las cartas ajenas (EX9), nunca sus identificadores ni el orden de un mazo.
+- **Mercado en nueve huecos.** Los huecos 0 a 5 son de ruta (dos por ruta, en el orden de las rutas) y los 6, 7 y 8, los montones de Cantimplora, Prismáticos y Atajo. Comprar es `BUY` con el número de hueco.
+- **Decisiones de una sola opción.** Se resuelven solas: una Bota con un solo explorador que pueda avanzar, un descarte que pide tantas cartas como hay en la mano, un Remanso con una sola carta. Así la persona no tiene que tocar lo que no tiene elección.
+- **Crecida (EX8).** Mientras los rivales eligen, ellos son los asientos activos y su única jugada es `DISCARD`; quien jugó la Crecida espera. Un rival sin cartas o retirado no entra, y si se retira mientras elige, deja de esperarse.
+- **El jugador automático de la simulación** sigue reglas sencillas en lugar de buscar la mejor jugada: con una búsqueda corta las partidas no terminaban, porque no sabía valorar lo que se gana a varios turnos vista. Los resultados y los ajustes que salieron están en la [sección 8 del anexo](0024-anexo-catalogo-expedicion.md#8-simulación-de-equilibrio-versión-02), como versión 0.2, aceptada por quien decide el mismo día.
+- **La comprobación común de los motores** (`conformance.test.ts`) tiene ahora 30 segundos por motor en lugar de 5: una partida de Expedición al azar dura unas 900 jugadas. Para Expedición, mientras quedan cartas en la mano solo se proponen jugarlas, para que las partidas al azar terminen.
+
 ---
 
 ## Fuentes
