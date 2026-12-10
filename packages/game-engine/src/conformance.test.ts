@@ -9,6 +9,8 @@ import type { TidesState } from './games/tides/engine.js';
 import { candidateActions as tidesCandidates } from './games/tides/legal.js';
 import type { TidesState as TidesV2State } from './games/tides-v2/engine.js';
 import { candidateActions as tidesV2Candidates } from './games/tides-v2/legal.js';
+import type { ExpeditionState } from './games/expedition/engine.js';
+import { candidateActions as expeditionCandidates } from './games/expedition/legal.js';
 import { checkEngineConformance, type ConformanceFixture } from './testing/conformance.js';
 import {
   createFakeEngine,
@@ -132,6 +134,21 @@ const FIXTURES: Readonly<Record<string, ConformanceFixture>> = {
       { type: 'OTRA_COSA' },
     ],
   },
+  'expedition@1.0.0': {
+    settings: {},
+    // Las jugadas que el generador propone, más una mal formada. Para que las
+    // partidas al azar terminen en un tiempo razonable, mientras quedan
+    // cartas en la mano solo se proponen jugarlas; con la mano vacía, comprar,
+    // gastar provisiones y terminar. Las decisiones y los descartes de la
+    // Crecida, todos. Juega partidas de 2, 3 y 4.
+    games: 9,
+    maxSteps: 4000,
+    candidateActions: (state, seat) => {
+      const all = expeditionCandidates(state as ExpeditionState, seat);
+      const hand = all.some((action) => action.type === 'PLAY');
+      return [...all.filter((action) => !hand || action.type === 'PLAY'), { type: 'OTRA_COSA' }];
+    },
+  },
 };
 
 /** Una flota de Batalla naval válida: cinco barcos en filas pares, sin tocarse. */
@@ -160,7 +177,8 @@ describe('comprobación común de los motores', () => {
   });
 
   for (const engine of GAME_ENGINES) {
-    it(`${keyOf(engine)} cumple las reglas del contrato`, () => {
+    // Las partidas largas, como las de Expedición (unas 900 jugadas al azar), piden más tiempo.
+    it(`${keyOf(engine)} cumple las reglas del contrato`, { timeout: 30_000 }, () => {
       const fixture = FIXTURES[keyOf(engine)];
       if (!fixture) return;
       expect(checkEngineConformance(engine, fixture)).toEqual([]);

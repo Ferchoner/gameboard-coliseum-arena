@@ -39,7 +39,7 @@ describe('migraciones', () => {
     await query(`drop database if exists ${name}`);
   });
 
-  it('dan de alta Cuatro en raya activo, y Batalla naval, Dominó, Cinco a ciegas y Mareas inactivos, cada uno con sus versiones', async () => {
+  it('dan de alta Cuatro en raya activo, y Batalla naval, Dominó, Cinco a ciegas, Mareas y Expedición inactivos, cada uno con sus versiones', async () => {
     const rows = await fresh(
       `select games.slug, games.name, games.status, game_versions.version,
               game_versions.status as version_status, game_versions.is_current
@@ -61,6 +61,15 @@ describe('migraciones', () => {
       {
         slug: 'dominoes',
         name: 'Dominó',
+        status: 'INACTIVE',
+        version: '1.0.0',
+        version_status: 'INACTIVE',
+        is_current: false,
+      },
+      // Los juegos nuevos llegan inactivos (ADR-018, Z8; ADR-024, EX18).
+      {
+        slug: 'expedition',
+        name: 'Expedición',
         status: 'INACTIVE',
         version: '1.0.0',
         version_status: 'INACTIVE',

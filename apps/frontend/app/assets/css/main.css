@@ -2414,3 +2414,327 @@ button.td-card {
 .td-own-cards h4 {
   margin: 0.75rem 0 0.2rem;
 }
+
+/* --- Expedición (ADR-024, EX17) ------------------------------------------ */
+
+.route-coast {
+  --route-color: #d9a441;
+}
+
+.route-jungle {
+  --route-color: #3f9a4b;
+}
+
+.route-volcano {
+  --route-color: #cf4b2f;
+}
+
+.route-river {
+  --route-color: #2f7fd0;
+}
+
+.route-caves {
+  --route-color: #7d7f86;
+}
+
+.route-none {
+  --route-color: var(--border);
+}
+
+.ex-board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ex-status,
+.ex-last-round {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ex-last-round {
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--radius);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.ex-decision {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ex-market h3,
+.ex-hand h3,
+.ex-market h4,
+.ex-route h4,
+.ex-seat h4,
+.ex-played h4 {
+  margin: 0;
+}
+
+.ex-market-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.ex-market-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ex-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ex-offer,
+.ex-in-hand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ex-play {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.ex-play .button {
+  flex: 1;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.85rem;
+}
+
+.ex-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 9rem;
+  min-height: 7.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--route-color);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.ex-card.small {
+  width: auto;
+  min-height: 0;
+}
+
+button.ex-card {
+  cursor: pointer;
+}
+
+button.ex-card:hover,
+button.ex-card:focus-visible {
+  border-color: var(--accent);
+}
+
+.ex-card.picked {
+  outline: 3px solid var(--accent);
+}
+
+.ex-card-top {
+  display: flex;
+  gap: 0.3rem;
+  align-items: baseline;
+}
+
+.ex-picked {
+  margin-left: auto;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.ex-card-effect {
+  flex: 1;
+}
+
+.ex-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+}
+
+.ex-routes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ex-route {
+  border-left: 6px solid var(--route-color);
+}
+
+.ex-route-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.ex-track {
+  display: grid;
+  grid-template-columns: repeat(19, minmax(2.1rem, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.ex-square {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 3.6rem;
+  padding: 0.15rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--route-color) 14%, var(--surface));
+  font-size: 0.8rem;
+}
+
+.ex-square.refuge,
+.ex-square.finish {
+  background: color-mix(in srgb, var(--route-color) 40%, var(--surface));
+}
+
+.ex-square.start {
+  background: transparent;
+  border: 1px dashed var(--border);
+}
+
+.ex-square-number {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.ex-explorers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+}
+
+.ex-explorer {
+  display: inline-grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: var(--seat-color);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ex-milestones {
+  margin: 0;
+}
+
+.ex-seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ex-seat {
+  border-left: 6px solid var(--seat-color);
+}
+
+.ex-seat.turn {
+  outline: 2px solid var(--accent);
+}
+
+.ex-seat.retired {
+  opacity: 0.6;
+}
+
+.ex-seat p {
+  margin: 0.25rem 0;
+}
+
+.ex-seals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.ex-seal {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.ex-owned {
+  margin: 0.25rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.85rem;
+}
+
+.ex-hand-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.ex-tabs {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .ex-tabs {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+  }
+
+  .ex-tab {
+    flex: 0 0 auto;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .ex-tab[aria-selected='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .ex-tab-hidden {
+    display: none;
+  }
+
+  .ex-card {
+    width: 7.5rem;
+  }
+}
