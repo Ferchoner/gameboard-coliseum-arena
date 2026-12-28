@@ -19,7 +19,7 @@ Cada archivo de esta carpeta recoge una decisión de arquitectura aceptada, con 
 | [ADR-011](0011-convenciones-y-glosario.md) | Convenciones de nombres, identificadores y glosario | Aceptada | Ninguno |
 | [ADR-012](0012-decisiones-de-arranque.md) | Decisiones de arranque del Hito 1 | Aceptada, modificada | ADR-014 precisa la regla de dependencias de S2 y cierra S24 y S25 (K7) |
 | [ADR-013](0013-decisiones-del-hito-2.md) | Decisiones del Hito 2, salas y tiempo real | Aceptada, modificada | ADR-014 precisa H1 (K1); ADR-015 cierra H13 (V3) |
-| [ADR-014](0014-decisiones-del-hito-3.md) | Decisiones del Hito 3, Cuatro en raya en tiempo real | Aceptada | Ninguno |
+| [ADR-014](0014-decisiones-del-hito-3.md) | Decisiones del Hito 3, Cuatro en raya en tiempo real | Aceptada, modificada | ADR-025 hace una excepción a K7 para la colocación de Batalla naval (BN1) |
 | [ADR-015](0015-decisiones-del-hito-4.md) | Decisiones del Hito 4, reconexión y recuperación | Aceptada | ADR-019 y ADR-020 cierran W6 (F8, DO20) |
 | [ADR-016](0016-decisiones-del-hito-5.md) | Decisiones del Hito 5, modalidad por turnos | Aceptada | Ninguno |
 | [ADR-017](0017-decisiones-del-hito-6.md) | Decisiones del Hito 6, cuenta, estadísticas y administración | Aceptada | Ninguno |
@@ -30,6 +30,7 @@ Cada archivo de esta carpeta recoge una decisión de arquitectura aceptada, con 
 | [ADR-022](0022-cinco-a-ciegas-y-jugadas-fuera-de-turno.md) | Cinco a ciegas y jugadas fuera de turno | Aceptada | Ninguno |
 | [ADR-023](0023-mareas-colocacion-de-dados-y-control-de-islas.md) | Mareas, colocación de dados y control de islas, con su [anexo de catálogo](0023-anexo-catalogo-mareas.md) (versión 1.0.0) y el [anexo 0.4](0023-anexo-catalogo-mareas-v0.4.md) (versión 2.0.0) | Aceptada | Ninguno |
 | [ADR-024](0024-expedicion-construccion-de-mazo-y-carrera.md) | Expedición, construcción de mazo y carrera por rutas, con su [anexo de catálogo](0024-anexo-catalogo-expedicion.md) (versión 0.2, con los ajustes de la simulación) | Aceptada | Ninguno |
+| [ADR-025](0025-controles-de-tiempo-con-incremento-y-avisos-al-colocar.md) | Controles de tiempo con incremento por turno, y avisos al colocar la flota en Batalla naval | Aceptada en parte: BN1 aceptada; TI1 a TI8, en pausa | Hace una excepción a K7 para la colocación de Batalla naval (BN1) |
 
 ## Decisiones aplazadas
 
@@ -37,7 +38,7 @@ El alojamiento del backend, el de PostgreSQL, las copias de seguridad, la superv
 
 ## Propuestas pendientes de confirmación
 
-Ninguna por ahora.
+Las decisiones TI1 a TI8 de [ADR-025](0025-controles-de-tiempo-con-incremento-y-avisos-al-colocar.md), en pausa el 2026-12-28 hasta otro análisis de los controles de tiempo.
 
 Ya aceptadas: la versión 0.2 del [anexo del catálogo de Expedición](0024-anexo-catalogo-expedicion.md) se aceptó el 2026-12-09. Las decisiones EX1 a EX20 de [ADR-024](0024-expedicion-construccion-de-mazo-y-carrera.md), con sus dudas D1 a D6, se aceptaron el 2026-12-09. Las decisiones MA1 a MA20 de [ADR-023](0023-mareas-colocacion-de-dados-y-control-de-islas.md), con sus dudas D1 a D10 y su anexo, se aceptaron el 2026-11-21. Las decisiones CA1 a CA21 de [ADR-022](0022-cinco-a-ciegas-y-jugadas-fuera-de-turno.md) se aceptaron el 2026-11-20. Las decisiones DL1 a DL7 de [ADR-021](0021-despliegue-local-con-dominio.md) se aceptaron el 2026-11-19. Las decisiones DO1 a DO22 de [ADR-020](0020-domino-y-asientos-retirados.md) se aceptaron el 2026-11-19. Las decisiones Z1 a Z8 de [ADR-018](0018-preparacion-del-segundo-juego.md) se aceptaron el 2026-11-19, al autorizar la cuarta tanda del análisis. Las decisiones U1 a U18 de [ADR-017](0017-decisiones-del-hito-6.md) y sus elecciones Y1 a Y8 ([sección 15](0017-decisiones-del-hito-6.md#15-lo-que-resultó-al-construir)) se aceptaron el 2026-11-19. Las decisiones N1 a N12 de [ADR-016](0016-decisiones-del-hito-5.md) con sus elecciones Q1 a Q6 se aceptaron el 2026-11-18. Las decisiones V1 a V12 de ADR-015 con sus elecciones W1 a W9, K1 a K22 de ADR-014 con sus elecciones L1 a L7, y las elecciones C1 a C5 de ADR-013 se aceptaron el 2026-11-16.
 

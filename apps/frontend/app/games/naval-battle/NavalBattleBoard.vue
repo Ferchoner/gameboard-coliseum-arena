@@ -11,14 +11,16 @@ import type {
 } from '@gameboard/game-engine/naval-battle';
 import { computed, ref } from 'vue';
 import type { BoardProps } from '../game-ui';
+import { clashesOf, clashOf, forbiddenCells, placementCells } from './placement';
 import { navalBattleStrings as texts } from './texts';
 
 /**
  * El tablero de Batalla naval (ADR-019, X13 y X14). Solo dibuja lo que el
- * servidor envía y emite la acción elegida: no decide si una flota o un
- * disparo valen, porque el motor no se ejecuta en el navegador (ADR-014,
- * decisión K7). La colocación que se prepara aquí es un borrador local
- * hasta pulsar "Listo".
+ * servidor envía y emite la acción elegida: el motor no se ejecuta en el
+ * navegador (ADR-014, decisión K7). La colocación que se prepara aquí es un
+ * borrador local hasta pulsar "Listo". Mientras se prepara, avisa de los
+ * barcos que se superponen o se tocan (ADR-025, BN1); el servidor sigue
+ * validando la flota.
  */
 const props = defineProps<BoardProps<NavalBattleView>>();
 
@@ -40,13 +42,7 @@ const sameCell = (a: NavalBattleCell, b: NavalBattleCell) => a.row === b.row && 
 const sizeOf = (ship: NavalBattleShipId) =>
   props.view.fleet.find((one) => one.ship === ship)?.size ?? 0;
 
-function cellsOf(placement: NavalBattlePlacement): NavalBattleCell[] {
-  return Array.from({ length: sizeOf(placement.ship) }, (_, step) =>
-    placement.orientation === 'H'
-      ? { row: placement.row, col: placement.col + step }
-      : { row: placement.row + step, col: placement.col },
-  );
-}
+const cellsOf = (placement: NavalBattlePlacement) => placementCells(placement, sizeOf);
 
 // --- Borrador de la colocación ----------------------------------------------
 
@@ -55,6 +51,14 @@ const selected = ref<NavalBattleShipId | null>(props.view.fleet[0]?.ship ?? null
 const orientation = ref<NavalBattleOrientation>('H');
 
 const draftComplete = computed(() => draft.value.length === props.view.fleet.length);
+
+/** Los barcos del borrador que se superponen o se tocan (ADR-025, BN1). */
+const clashes = computed(() => clashesOf(draft.value, sizeOf));
+const clashing = computed(
+  () => new Set(clashes.value.flatMap((clash) => [clash.first, clash.second])),
+);
+/** Las casillas libres pegadas a un barco colocado, que se ven sombreadas. */
+const forbidden = computed(() => forbiddenCells(draft.value, sizeOf, size.value));
 
 /** El barco del borrador que ocupa esa casilla, si hay alguno. */
 function draftShipAt(cell: NavalBattleCell): NavalBattleShipId | null {
@@ -70,9 +74,9 @@ function rotate(): void {
 }
 
 /**
- * Pone el barco elegido con su casilla de inicio en `cell`. Solo comprueba
- * que quepa en la cuadrícula, para poder dibujarlo; si toca a otro, lo dirá
- * el servidor al pulsar "Listo".
+ * Pone el barco elegido con su casilla de inicio en `cell`, si cabe en la
+ * cuadrícula. Si se superpone o toca a otro, se pone igual y se avisa,
+ * para que se vea el problema y se corrija (ADR-025, BN1).
  */
 function placeAt(cell: NavalBattleCell): void {
   const ship = selected.value;
@@ -97,8 +101,6 @@ function clearDraft(): void {
  * cualquier otra (ADR-019, X13).
  */
 function randomize(): void {
-  const away = (a: NavalBattleCell, b: NavalBattleCell) =>
-    Math.abs(a.row - b.row) > 1 || Math.abs(a.col - b.col) > 1;
   for (let attempt = 0; attempt < 100; attempt += 1) {
     const fleet: NavalBattlePlacement[] = [];
     for (const { ship, size: length } of props.view.fleet) {
@@ -110,8 +112,7 @@ function randomize(): void {
           row: Math.floor(Math.random() * (size.value - (horizontal ? 0 : length - 1))),
           col: Math.floor(Math.random() * (size.value - (horizontal ? length - 1 : 0))),
         };
-        const cells = cellsOf(candidate);
-        if (fleet.every((other) => cellsOf(other).every((c) => cells.every((d) => away(c, d))))) {
+        if (fleet.every((other) => clashOf(other, candidate, sizeOf) === null)) {
           fleet.push(candidate);
           break;
         }
@@ -127,7 +128,7 @@ function randomize(): void {
 
 function submitFleet(): void {
   // Solo en el turno propio: este juego no tiene jugadas fuera de turno (ADR-022, CA19).
-  if (!props.canPlay) return;
+  if (!props.canPlay || clashes.value.length > 0) return;
   emit('play', { type: 'PLACE_FLEET', ships: draft.value });
 }
 
@@ -141,6 +142,10 @@ interface CellState {
   readonly sunk: boolean;
   readonly shot: NavalBattleShotResult | null;
   readonly last: boolean;
+  /** En la colocación: si el barco del borrador en esa casilla choca con otro. */
+  readonly clash: boolean;
+  /** En la colocación: si es una casilla libre pegada a un barco. */
+  readonly forbidden: boolean;
 }
 
 function gridCells(
@@ -155,16 +160,19 @@ function gridCells(
     indexes.value.map((col) => {
       const cell = { row, col };
       const shot = grid?.shots.find((one) => sameCell(one, cell))?.result ?? null;
+      const draftShip = withDraft ? draftShipAt(cell) : null;
       return {
         cell,
         name: cellName(cell),
         ship:
           ships.some((c) => sameCell(c, cell)) ||
           sunk.some((c) => sameCell(c, cell)) ||
-          (withDraft && draftShipAt(cell) !== null),
+          draftShip !== null,
         sunk: sunk.some((c) => sameCell(c, cell)),
         shot,
         last: !!last && last.seat !== owner && sameCell(last, cell),
+        clash: draftShip !== null && clashing.value.has(draftShip),
+        forbidden: withDraft && draftShip === null && forbidden.value.has(`${row},${col}`),
       };
     }),
   );
@@ -230,7 +238,7 @@ function fire(state: CellState): void {
             :key="state.name"
             type="button"
             class="naval-cell"
-            :class="{ ship: state.ship }"
+            :class="{ ship: state.ship, clash: state.clash, forbidden: state.forbidden }"
             :disabled="!canPlay || !selected"
             :aria-label="texts.placement.placeAt(selected ? texts.ships[selected] : '', state.name)"
             :data-cell="state.name"
@@ -238,12 +246,20 @@ function fire(state: CellState): void {
           />
         </template>
       </div>
+      <div v-if="clashes.length > 0" class="naval-clashes" role="alert" data-clashes>
+        <p v-for="clash in clashes" :key="`${clash.first}-${clash.second}`">
+          {{
+            texts.placement.clash(texts.ships[clash.first], texts.ships[clash.second], clash.kind)
+          }}
+        </p>
+        <p>{{ texts.placement.fixClashes }}</p>
+      </div>
       <p v-if="rivalGrid?.placed" class="muted">{{ texts.placement.rivalPlaced }}</p>
       <button
         type="button"
         class="button"
         data-action="ready"
-        :disabled="!canPlay || !draftComplete"
+        :disabled="!canPlay || !draftComplete || clashes.length > 0"
         @click="submitFleet"
       >
         {{ texts.placement.ready }}

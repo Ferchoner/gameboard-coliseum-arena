@@ -24,6 +24,12 @@ export const navalBattleStrings = {
     clear: 'Quitar todos',
     ready: 'Listo',
     placeAt: (ship: string, cell: string) => `Colocar ${ship} en ${cell}`,
+    /** Todos los barcos son masculinos: «el portaaviones», «al submarino». */
+    clash: (first: string, second: string, kind: 'OVERLAP' | 'TOUCH') =>
+      kind === 'OVERLAP'
+        ? `El ${first.toLowerCase()} y el ${second.toLowerCase()} se superponen.`
+        : `El ${first.toLowerCase()} toca al ${second.toLowerCase()}.`,
+    fixClashes: 'Muévelos para que queden separados, también en diagonal, y podrás pulsar «Listo».',
     waiting: 'Flota colocada. Esperando a que el rival coloque la suya.',
     rivalPlaced: 'El rival ya colocó su flota.',
   },
