@@ -181,7 +181,8 @@ El 2026-12-09 quien decide pidió revisar un juego de construcción de mazo ([AD
 
 - [x] Expedición: anexo del catálogo, motor, simulación de equilibrio, tablero, alta inactiva y pruebas (ADR-024, EX1 a EX20). Construido el 2026-12-09; entra inactivo.
 - [ ] Activar Expedición desde la administración, después de desplegar el frontend que sabe mostrarlo (anexo 0.2, aceptado el 2026-12-09).
-- [ ] Analizar los controles de tiempo, pedido el 2026-12-09: más opciones por turnos, para que los juegos largos como Mareas y Expedición puedan jugarse así (incremento por jugada, reloj por turno u otros totales), y algo más de flexibilidad en tiempo real (más valores o incremento). Cambia la regla 7.2 y los relojes de la capa de sesión, así que lleva su propio ADR (ADR-023, MA12; ADR-024, EX12).
+- [ ] Analizar los controles de tiempo, pedido el 2026-12-09: más opciones por turnos, para que los juegos largos como Mareas y Expedición puedan jugarse así (incremento por jugada, reloj por turno u otros totales), y algo más de flexibilidad en tiempo real (más valores o incremento). Cambia la regla 7.2 y los relojes de la capa de sesión, así que lleva su propio ADR (ADR-023, MA12; ADR-024, EX12). *2026-12-28:* la primera propuesta ([ADR-025](../docs/adr/0025-controles-de-tiempo-con-incremento-y-avisos-al-colocar.md), incremento por turno) quedó en pausa: quien decide no quiere que se gane tiempo por jugar rápido. Hace falta otro análisis.
+- [x] Batalla naval: avisos al colocar la flota (ADR-025, BN1, aceptado el 2026-12-28).
 
 ---
 

@@ -162,6 +162,57 @@ test('las dos flotas se colocan a la vez, ninguna llega al rival y gana quien hu
   }
 });
 
+test('al colocar, avisa en el momento de los barcos que se tocan y no deja pulsar Listo (ADR-025, BN1)', async ({
+  browser,
+}) => {
+  const ana = await signUp(browser, 'ana');
+  const bea = await signUp(browser, 'bea');
+  await startNavalMatch(ana, bea);
+  const { page } = ana;
+  const alert = page.locator('[data-clashes]');
+  const ready = page.getByRole('button', { name: 'Listo' });
+
+  // El portaaviones en A1, en horizontal. Alrededor queda la zona prohibida, rayada.
+  await page.locator('[data-ship="S5"]').click();
+  await page.locator('[data-cell="A1"]').click();
+  await expect(page.locator('[data-cell="B1"]')).toHaveClass(/forbidden/);
+  await expect(page.locator('[data-cell="A6"]')).toHaveClass(/forbidden/);
+  await expect(page.locator('[data-cell="C1"]')).not.toHaveClass(/forbidden/);
+
+  // El acorazado justo debajo: los dos se marcan y se dice cuáles chocan.
+  await page.locator('[data-ship="S4"]').click();
+  await page.locator('[data-cell="B1"]').click();
+  await expect(alert).toContainText('El portaaviones toca al acorazado.');
+  await expect(page.locator('.naval-cell.clash')).toHaveCount(9);
+
+  // Al moverlo una fila más abajo, el aviso desaparece.
+  await page.locator('[data-ship="S4"]').click();
+  await page.locator('[data-cell="C1"]').click();
+  await expect(alert).toHaveCount(0);
+  await expect(page.locator('.naval-cell.clash')).toHaveCount(0);
+
+  // Con la flota completa pero chocando, "Listo" sigue desactivado.
+  for (const [ship, cell] of [
+    ['S3A', 'E1'],
+    ['S3B', 'G1'],
+    ['S2', 'G3'],
+  ] as const) {
+    await page.locator(`[data-ship="${ship}"]`).click();
+    await page.locator(`[data-cell="${cell}"]`).click();
+  }
+  await expect(alert).toContainText('El submarino y el destructor se superponen.');
+  await expect(ready).toBeDisabled();
+
+  // El destructor en su sitio: ya se puede pulsar "Listo", y el servidor acepta la flota.
+  await page.locator('[data-ship="S2"]').click();
+  await page.locator('[data-cell="I1"]').click();
+  await expect(alert).toHaveCount(0);
+  await ready.click();
+  await expect(
+    page.getByText('Flota colocada. Esperando a que el rival coloque la suya.'),
+  ).toBeVisible();
+});
+
 test('en el móvil, las dos cuadrículas caben a lo ancho', async ({ browser }) => {
   const ana = await signUp(browser, 'ana');
   const bea = await signUp(browser, 'bea');
